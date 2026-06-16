@@ -1,0 +1,44 @@
+<div class="order-list-page">
+  <!-- Header Laranja -->
+  <div class="page-header">
+    <div class="header-back">
+      <button class="btn-back" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+    <div class="header-content">
+      <h1>Pedidos</h1>
+      <p class="header-subtitle">Gerenciar pedidos da loja</p>
+    </div>
+    <button class="btn-novo-item" (click)="novoPedido()">+ Novo Pedido</button>
+  </div>
+
+  <div class="filters">
+    <button [class.active]="filter === 'all'" (click)="setFilter('all')">Todos</button>
+    <button [class.active]="filter === 'active'" (click)="setFilter('active')">Ativos</button>
+    <button [class.active]="filter === 'delivered'" (click)="setFilter('delivered')">Finalizados</button>
+  </div>
+
+  <div class="content">
+    <ng-container *ngIf="orders$ | async as orders">
+      <div class="orders-list">
+        <div class="order-card card" *ngFor="let order of orders"
+             [class.active-card]="['pending','preparing','ready','delivering'].includes(order.status)"
+             (click)="viewOrder(order.id!)">
+          <div class="order-top">
+            <span class="order-id">#{{ (order.id || '').substring(0,8).toUpperCase() }}</span>
+            <span class="badge" [class]="order.status">{{ statusLabels[order.status] }}</span>
+          </div>
+          <p class="customer-name"><svg style="width:13px;height:13px;vertical-align:middle;margin-right:3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> {{ order.userName }}</p>
+          <p class="order-items">{{ order.items?.length }} item(s) • R$ {{ order.total | number:'1.2-2' }}</p>
+          <p class="order-time"><svg style="width:13px;height:13px;vertical-align:middle;margin-right:3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> {{ order.createdAt?.toDate() | date:'dd/MM HH:mm' }}</p>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="orders.length === 0">
+        <p>Nenhum pedido encontrado</p>
+      </div>
+    </ng-container>
+  </div>
+</div>

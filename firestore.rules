@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userRole() == 'admin';
+    }
+
+    function isAdminOrOperador() {
+      return isSignedIn() && (userRole() == 'admin' || userRole() == 'operador');
+    }
+
+    function isDeliverer() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/deliverers/$(request.auth.uid));
+    }
+
+    // ── Catálogo público: qualquer um pode ler, só admin escreve ──
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Avisos: leitura pública, escrita só admin ──
+    match /notices/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Status/configurações da loja: leitura pública, escrita só admin ──
+    match /store/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── Caixa: só admin/operador ──
+    match /cash_registers/{id} {
+      allow read, write: if isAdminOrOperador();
+    }
+
+    // ── Usuários: cada um lê/cria/edita o próprio perfil; admin vê todos ──
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn() && request.auth.uid == uid &&
+        request.resource.data.role == 'customer';
+      allow update: if isAdmin() ||
+        (isSignedIn() && request.auth.uid == uid &&
+         request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // ── Entregadores: cada um lê/cria/edita o próprio cadastro; admin vê todos ──
+    match /deliverers/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdminOrOperador());
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+
+    // ── Pedidos: dono, admin/operador (cozinha) e entregador autenticado ──
+    match /orders/{id} {
+      // Entregador precisa listar pedidos "ready"/"delivering" sem dono ainda
+      // atribuído (delivererId nulo) para poder aceitá-los — por isso isDeliverer()
+      // libera leitura ampla, igual a admin/operador, em vez de depender de
+      // campos do próprio documento (o que quebraria queries de listagem).
+      allow read: if isSignedIn() &&
+        (resource.data.userId == request.auth.uid ||
+         resource.data.delivererId == request.auth.uid ||
+         isAdminOrOperador() || isDeliverer());
+      // Admin/operador também cria pedidos manualmente (balcão) com um
+      // userId sintético próprio, então não exige userId == auth.uid nesse caso.
+      allow create: if isAdminOrOperador() ||
+        (isSignedIn() && request.resource.data.userId == request.auth.uid);
+      allow update: if isAdminOrOperador() || isDeliverer() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow delete: if isAdminOrOperador();
+    }
+
+    // ── Entregas (localização/status) ──
+    match /deliveries/{orderId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrOperador() || isDeliverer();
+    }
+
+    // ── Avaliações: qualquer um lê, só o autor cria, ninguém edita pelo cliente ──
+    match /reviews/{id} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // ── Tudo que não foi listado explicitamente fica bloqueado ──
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

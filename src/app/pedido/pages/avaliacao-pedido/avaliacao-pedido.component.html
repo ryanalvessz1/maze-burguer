@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="header">
+    <button (click)="voltar()">← Voltar</button>
+    <h1>Avaliar Pedido</h1>
+    <span></span>
+  </div>
+
+  <!-- Sucesso -->
+  <div class="success-box" *ngIf="sent">
+    <div class="s-icon"><svg style="width:40px;height:40px" viewBox="0 0 24 24" fill="none" stroke="#FF6000" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+    <h2>Avaliação enviada!</h2>
+    <p>Obrigado pelo seu feedback. Redirecionando...</p>
+  </div>
+
+  <!-- Formulário -->
+  <div class="form-body" *ngIf="!sent">
+
+    <p class="sub">Como foi seu pedido <strong>#{{ pedidoId.substring(0,8).toUpperCase() }}</strong>?</p>
+
+    <!-- Estrelas -->
+    <div class="stars">
+      <button *ngFor="let s of stars"
+              class="star"
+              [class.filled]="s <= (hoverRating || rating)"
+              (mouseenter)="hoverRating = s"
+              (mouseleave)="hoverRating = 0"
+              (click)="rating = s"
+              type="button">
+        ★
+      </button>
+    </div>
+    <p class="star-label">
+      {{ rating === 0 ? 'Selecione uma nota' : rating === 5 ? 'Excelente!' : rating >= 4 ? 'Muito bom!' : rating >= 3 ? 'Regular' : rating >= 2 ? 'Ruim' : 'Péssimo' }}
+    </p>
+
+    <!-- Comentário -->
+    <form [formGroup]="form" (ngSubmit)="enviar()">
+      <div class="field">
+        <label>Comentário *</label>
+        <textarea formControlName="comment" rows="4"
+                  placeholder="Conte-nos sobre sua experiência com o pedido..."></textarea>
+        <span class="err" *ngIf="form.get('comment')?.invalid && form.get('comment')?.touched">
+          Mínimo 5 caracteres
+        </span>
+      </div>
+
+      <button type="submit" class="btn-main" [disabled]="!rating || loading">
+        {{ loading ? 'Enviando...' : 'Enviar Avaliação' }}
+      </button>
+      <p class="no-rating" *ngIf="!rating">Selecione uma nota para continuar</p>
+    </form>
+  </div>
+</div>

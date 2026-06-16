@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["http://localhost:4201", "http://localhost:4200"],
+    "method": ["GET", "HEAD", "PUT", "POST", "DELETE"],
+    "responseHeader": ["Content-Type"],
+    "maxAgeSeconds": 3600
+  }
+]

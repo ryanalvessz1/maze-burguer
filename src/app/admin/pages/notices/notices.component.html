@@ -1,0 +1,112 @@
+<div class="notices-page">
+
+  <div class="pg-header">
+    <h1>Avisos e Banners</h1>
+    <button class="btn-new" (click)="showForm = !showForm">
+      <ng-container *ngIf="showForm"><svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Cancelar</ng-container>
+      <ng-container *ngIf="!showForm">+ Novo aviso</ng-container>
+    </button>
+  </div>
+
+  <div class="page-body">
+
+    <!-- ══ Explicação ══ -->
+    <div class="info-card">
+      <span class="ic-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+      <p>Avisos ativos aparecem como <strong>banner</strong> no topo da página inicial para todos os clientes. Desative para ocultar sem deletar.</p>
+    </div>
+
+    <!-- ══ Formulário ══ -->
+    <div class="form-card card" *ngIf="showForm">
+      <h3>Novo aviso</h3>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="form-group">
+          <label>Tipo do aviso</label>
+          <div class="type-options">
+            <label *ngFor="let opt of typeOptions"
+                   class="type-opt"
+                   [class.selected]="form.get('type')?.value === opt.value">
+              <input type="radio" formControlName="type" [value]="opt.value">
+              <span class="opt-label">{{ opt.label }}</span>
+              <span class="opt-desc">{{ opt.desc }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Título *</label>
+          <input type="text" formControlName="title"
+                 placeholder="Ex: Fechando mais cedo hoje!">
+          <span class="error-msg" *ngIf="form.get('title')?.invalid && form.get('title')?.touched">Obrigatório</span>
+        </div>
+
+        <div class="form-group">
+          <label>Mensagem *</label>
+          <textarea formControlName="message" rows="3"
+                    placeholder="Ex: Hoje estaremos fechando às 21h por conta de um evento interno."></textarea>
+          <span class="error-msg" *ngIf="form.get('message')?.invalid && form.get('message')?.touched">Obrigatório</span>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-section" *ngIf="form.get('title')?.value">
+          <p class="preview-label">Preview do banner:</p>
+          <div class="notice-banner-preview" [class]="form.get('type')?.value">
+            <span class="nb-icon">{{ typeLabel(form.get('type')?.value || '') }}</span>
+            <div>
+              <strong>{{ form.get('title')?.value }}</strong>
+              <p>{{ form.get('message')?.value }}</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="saving">
+          {{ saving ? 'Salvando...' : 'Criar e Ativar Aviso' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- ══ Lista de avisos ══ -->
+    <div class="notices-list" *ngIf="notices.length > 0">
+      <h3>Avisos cadastrados ({{ notices.length }})</h3>
+      <div *ngFor="let notice of notices" class="notice-item card">
+
+        <div class="ni-left">
+          <div class="ni-type-icon">{{ typeLabel(notice.type) }}</div>
+          <div class="ni-content">
+            <span class="ni-title">{{ notice.title }}</span>
+            <span class="ni-msg">{{ notice.message }}</span>
+            <span class="ni-date">{{ notice.createdAt?.toDate() | date:'dd/MM HH:mm' }}</span>
+          </div>
+        </div>
+
+        <div class="ni-actions">
+          <button class="toggle-btn"
+                  [class.active]="notice.active"
+                  (click)="toggleActive(notice)"
+                  [title]="notice.active ? 'Desativar' : 'Ativar'">
+            <span class="status-dot" [class.online]="notice.active" [class.offline]="!notice.active"></span>
+            {{ notice.active ? 'Ativo' : 'Inativo' }}
+          </button>
+          <button class="del-btn"
+                  (click)="deleteNotice(notice.id!)"
+                  [disabled]="deleting === notice.id"
+                  title="Excluir aviso">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="notices.length === 0 && !showForm">
+      <div class="es-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <h3>Nenhum aviso cadastrado</h3>
+      <p>Crie um aviso para comunicar algo importante aos clientes.</p>
+      <button class="btn-primary" style="max-width:220px;margin:0 auto" (click)="showForm = true">
+        + Criar primeiro aviso
+      </button>
+    </div>
+
+  </div>
+</div>

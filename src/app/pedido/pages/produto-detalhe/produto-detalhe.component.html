@@ -1,0 +1,42 @@
+<div class="page" *ngIf="produto; else loading">
+
+  <button class="back" (click)="voltar()">← Voltar</button>
+
+  <img [src]="produto.imageUrl" [alt]="produto.name" class="hero-img">
+
+  <div class="body">
+    <div class="top">
+      <h1>{{ produto.name }}</h1>
+      <span class="price">R$ {{ (produto.price * qty) | number:'1.2-2' }}</span>
+    </div>
+    <p class="desc">{{ produto.description }}</p>
+
+    <div class="ingredients" *ngIf="produto.ingredients?.length">
+      <h3>Ingredientes</h3>
+      <div class="tags">
+        <span *ngFor="let i of produto.ingredients">{{ i }}</span>
+      </div>
+    </div>
+
+    <div class="obs-section">
+      <label>Observações</label>
+      <textarea [(ngModel)]="obs" placeholder="Ex: sem cebola, molho extra..." rows="2" maxlength="200"></textarea>
+    </div>
+
+    <div class="qty-row">
+      <button class="qty-btn" (click)="qty > 1 ? qty = qty - 1 : null">−</button>
+      <span>{{ qty }}</span>
+      <button class="qty-btn" (click)="qty = qty + 1">+</button>
+    </div>
+
+    <div class="out-banner" *ngIf="produto.outOfStock"><svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Produto temporariamente indisponível</div>
+
+    <button class="btn-add" [disabled]="!!produto.outOfStock" (click)="adicionar()">
+      Adicionar ao Carrinho — R$ {{ (produto.price * qty) | number:'1.2-2' }}
+    </button>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading"><div class="spinner"></div></div>
+</ng-template>

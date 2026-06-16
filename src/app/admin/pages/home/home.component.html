@@ -1,0 +1,44 @@
+<div class="admin-home">
+  <!-- Header Laranja -->
+  <div class="page-header">
+    <button class="btn-back" (click)="goHome()" title="Voltar ao site">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      Voltar ao site
+    </button>
+    <div class="header-content">
+      <h1>Maze Burger Admin</h1>
+      <p class="header-subtitle">Painel de Controle</p>
+    </div>
+    <button class="btn-loja-status"
+            [class.aberta]="isStoreOpen"
+            [disabled]="openingStore"
+            (click)="toggleLojaStatus()"
+            title="Toggle status da loja">
+      <span class="status-dot"></span>
+      {{ openingStore ? 'Aguarde...' : (isStoreOpen ? 'Loja Aberta' : 'Loja Fechada') }}
+    </button>
+    <button class="btn-profile" (click)="toggleProfileMenu()" [class.active]="showProfileMenu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Grid de Cards 3x2 -->
+  <div class="cards-container">
+    <div class="cards-grid">
+      <div
+        *ngFor="let card of cards"
+        class="card"
+        (click)="navigate(card.path)">
+
+        <div class="card-icon" [innerHTML]="getIcon(card.icon)"></div>
+        <h3 class="card-title">{{ card.title }}</h3>
+        <p class="card-subtitle">{{ card.subtitle }}</p>
+      </div>
+    </div>
+  </div>
+</div>

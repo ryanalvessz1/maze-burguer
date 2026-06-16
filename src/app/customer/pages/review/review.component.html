@@ -1,0 +1,45 @@
+<div class="review-page">
+  <header class="page-header">
+    <button class="back-btn" (click)="goBack()">←</button>
+    <h1>Avaliar pedido</h1>
+    <span></span>
+  </header>
+
+  <div class="content" *ngIf="!submitted">
+    <div class="review-icon"><svg style="width:48px;height:48px" viewBox="0 0 24 24" fill="#FF6000" stroke="#FF6000" stroke-width="0.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    <h2>Como foi sua experiência?</h2>
+    <p class="subtitle">Sua opinião nos ajuda a melhorar!</p>
+
+    <!-- Estrelas -->
+    <div class="stars-container">
+      <button
+        *ngFor="let star of stars"
+        class="star-btn"
+        [class.active]="star <= (hoveredRating || rating)"
+        (mouseenter)="hoveredRating = star"
+        (mouseleave)="hoveredRating = 0"
+        (click)="setRating(star)">
+        ★
+      </button>
+    </div>
+    <p class="rating-label" *ngIf="rating">
+      {{ rating === 1 ? 'Ruim' : rating === 2 ? 'Regular' : rating === 3 ? 'Bom' : rating === 4 ? 'Muito bom' : 'Excelente!' }}
+    </p>
+
+    <!-- Comentário -->
+    <div class="form-group">
+      <label>Comentário</label>
+      <textarea [formControl]="form.controls.comment" placeholder="Conte como foi..." rows="4"></textarea>
+    </div>
+
+    <button class="btn-primary" (click)="onSubmit()" [disabled]="!rating || loading">
+      {{ loading ? 'Enviando...' : 'Enviar avaliação' }}
+    </button>
+  </div>
+
+  <div class="success-state" *ngIf="submitted">
+    <span class="success-icon"><svg style="width:48px;height:48px" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+    <h2>Obrigado!</h2>
+    <p>Avaliação enviada com sucesso!</p>
+  </div>
+</div>

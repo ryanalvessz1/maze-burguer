@@ -1,0 +1,120 @@
+<div class="product-form-page">
+  <!-- Header Laranja -->
+  <div class="page-header">
+    <div class="header-back">
+      <button class="btn-back" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+    <div class="header-content">
+      <h1>{{ isEdit ? 'Editar produto' : 'Novo produto' }}</h1>
+      <p class="header-subtitle">{{ isEdit ? 'Atualize os dados do produto' : 'Adicione um novo item ao cardápio' }}</p>
+    </div>
+  </div>
+
+  <!-- Form Container Centralizado -->
+  <div class="form-wrapper">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label>Nome do produto *</label>
+        <input type="text" formControlName="name" placeholder="Ex: Maze Classic Burger" class="form-input">
+        <span class="error-msg" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Obrigatório</span>
+      </div>
+
+      <div class="form-group">
+        <label>Descrição *</label>
+        <textarea formControlName="description" placeholder="Descreva o produto..." rows="3" class="form-input"></textarea>
+        <span class="error-msg" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">Obrigatório</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Preço (R$) *</label>
+          <input type="number" formControlName="price" placeholder="0.00" step="0.01" class="form-input">
+          <span class="error-msg" *ngIf="form.get('price')?.invalid && form.get('price')?.touched">Preço inválido</span>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select formControlName="status" class="form-input">
+            <option value="active">Ativo</option>
+            <option value="inactive">Inativo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Imagem do Produto</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" [disabled]="uploading" id="imageUpload" class="file-input" hidden>
+        <label for="imageUpload" class="upload-area" [class.uploading]="uploading">
+          <div *ngIf="uploading" class="upload-spinner">
+            <div class="spinner"></div>
+            <p>Enviando imagem...</p>
+          </div>
+          <div *ngIf="!uploading && (imagePreview || form.get('imageUrl')?.value)" class="upload-preview">
+            <img [src]="imagePreview || form.get('imageUrl')?.value" alt="Preview da imagem">
+          </div>
+          <div *ngIf="!uploading && !imagePreview && !form.get('imageUrl')?.value" class="upload-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="48" height="48">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <p>Clique para selecionar uma imagem</p>
+            <span class="hint">JPG, PNG ou WebP</span>
+          </div>
+        </label>
+        <input type="hidden" formControlName="imageUrl">
+      </div>
+
+      <div class="form-group">
+        <div class="category-header">
+          <label>Categoria</label>
+          <button type="button" class="btn-nova-cat" (click)="showCatModal = !showCatModal">+ Nova</button>
+        </div>
+        <select formControlName="categoryId" class="form-input">
+          <option value="">Selecione uma categoria...</option>
+          <option *ngFor="let cat of categories$ | async" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+        <span class="error-msg" *ngIf="form.get('categoryId')?.invalid && form.get('categoryId')?.touched">Selecione uma categoria</span>
+
+        <!-- Modal de nova categoria -->
+        <div class="modal-categoria" *ngIf="showCatModal">
+          <div class="modal-content">
+            <h4>Nova Categoria</h4>
+            <input type="text" [(ngModel)]="newCatName" [ngModelOptions]="{standalone: true}"
+                   placeholder="Nome da categoria" class="form-input">
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" (click)="showCatModal = false">Cancelar</button>
+              <button type="button" class="btn-criar" (click)="criarCategoria()" [disabled]="savingCategory">
+                {{ savingCategory ? 'Criando...' : 'Criar' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ingredientes -->
+      <div class="ingredients-section">
+        <label>Ingredientes</label>
+        <div class="ingredient-input">
+          <input type="text" [(ngModel)]="ingredientInput" [ngModelOptions]="{standalone: true}"
+                 placeholder="Ex: Hambúrguer 150g" class="form-input">
+          <button type="button" (click)="addIngredient()" class="btn-add-ingredient">+ Adicionar</button>
+        </div>
+        <div class="ingredients-tags">
+          <span *ngFor="let ing of ingredients.controls; let i = index" class="ingredient-tag">
+            {{ ing.value }}
+            <button type="button" (click)="removeIngredient(i)">×</button>
+          </span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="loading">
+        {{ loading ? 'Salvando...' : (isEdit ? 'Atualizar produto' : 'Criar produto') }}
+      </button>
+
+    </form>
+  </div>
+</div>

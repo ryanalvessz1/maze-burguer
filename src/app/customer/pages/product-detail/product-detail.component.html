@@ -1,0 +1,71 @@
+<div class="product-detail" *ngIf="product$ | async as product; else loading">
+
+  <div class="product-hero">
+    <button class="back-btn" (click)="goBack()">←</button>
+    <img [src]="product.imageUrl" [alt]="product.name">
+    <div class="overlay"></div>
+  </div>
+
+  <div class="product-body">
+
+    <div class="product-header">
+      <h1>{{ product.name }}</h1>
+      <p class="description">{{ product.description }}</p>
+    </div>
+
+    <!-- Ingredientes -->
+    <div class="section" *ngIf="product.ingredients?.length">
+      <h3>Ingredientes</h3>
+      <div class="ingredients">
+        <span *ngFor="let ing of product.ingredients" class="ingredient-tag">{{ ing }}</span>
+      </div>
+    </div>
+
+    <!-- Adicionais -->
+    <div class="section" *ngIf="product.extras && product.extras.length">
+      <h3>Adicionais</h3>
+      <div class="extras-list">
+        <div
+          *ngFor="let extra of product.extras"
+          class="extra-item"
+          [class.selected]="isExtraSelected(extra)"
+          (click)="toggleExtra(extra)">
+          <div class="extra-info">
+            <span class="extra-name">{{ extra.name }}</span>
+            <span class="extra-price">+ R$ {{ extra.price | number:'1.2-2' }}</span>
+          </div>
+          <div class="extra-check"><svg *ngIf="isExtraSelected(extra)" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span *ngIf="!isExtraSelected(extra)" style="font-size:16px">○</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Observação -->
+    <div class="section">
+      <h3>Observação</h3>
+      <textarea
+        [(ngModel)]="note"
+        placeholder="Ex: sem cebola, molho à parte..."
+        rows="3">
+      </textarea>
+    </div>
+
+    <!-- Quantidade + Total -->
+    <div class="bottom-bar">
+      <div class="quantity-control">
+        <button (click)="quantity > 1 ? quantity = quantity - 1 : null">−</button>
+        <span>{{ quantity }}</span>
+        <button (click)="quantity = quantity + 1">+</button>
+      </div>
+
+      <button class="btn-add" (click)="addToCart(product)" [disabled]="added">
+        <span *ngIf="!added">Adicionar • R$ {{ calcTotal(product) | number:'1.2-2' }}</span>
+        <span *ngIf="added"><svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Adicionado!</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading-container"><div class="spinner"></div></div>
+</ng-template>

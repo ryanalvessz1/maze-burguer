@@ -1,0 +1,557 @@
+﻿/* ── Tokens locais ── */
+$orange:      #FF6000;
+$orange-h:    #e05f00;
+$page-bg:     #0a0a0a;
+$card-bg:     #1c1c1e;
+$surface:     #1a1a1a;
+$border:      #2a2a2a;
+$text:        #ffffff;
+$text-sec:    #aaaaaa;
+$text-muted:  #555555;
+$error:       #ef4444;
+
+/* ── Botão Voltar ── */
+.btn-back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0,0,0,0.25);
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  padding: 7px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  z-index: 10;
+  transition: background 0.15s;
+  svg { width: 16px; height: 16px; }
+  &:hover { background: rgba(0,0,0,0.45); }
+}
+
+/* ── Wrapper ── */
+.auth-page {
+  position: relative;
+  min-height: 100vh;
+  background: $page-bg;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Poppins', 'Inter', sans-serif;
+}
+
+/* ══ HEADER LARANJA ══ */
+.auth-header {
+  background: linear-gradient(160deg, #FF6000 0%, #FF8C00 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 24px 52px;
+  width: 100%;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: $orange;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  letter-spacing: -1px;
+}
+
+.brand-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+
+.brand-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.82);
+  text-align: center;
+  max-width: 240px;
+  line-height: 1.4;
+}
+
+/* ══ CORPO ══ */
+.auth-body {
+  flex: 1;
+  background: $page-bg;
+  padding: 28px 20px 40px;
+  max-width: 420px;
+  width: 100%;
+  margin: 0 auto;
+
+  @media (min-width: 480px) {
+    padding: 32px 24px 48px;
+  }
+}
+
+/* ── Toggle pill ── */
+.tab-pill {
+  display: flex;
+  background: $surface;
+  border-radius: 50px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #888888;
+  transition: background 0.22s, color 0.22s;
+
+  &.active {
+    background: $orange;
+    color: #ffffff;
+  }
+}
+
+/* ── Formulário ── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeIn 0.22s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Grupo de campo ── */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: $text-sec;
+    padding-left: 2px;
+  }
+}
+
+/* ── Input wrapper ── */
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: $card-bg;
+  border: 1px solid $border;
+  border-radius: 14px;
+  transition: border-color 0.2s;
+
+  &:focus-within { border-color: $orange; }
+  &.input-error   { border-color: $error; }
+}
+
+.field-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: #666666;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.input-wrap input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 13px 44px 13px 42px;
+  font-size: 15px;
+  font-family: inherit;
+  color: $text;
+
+  &::placeholder { color: $text-muted; }
+  &:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100px $card-bg inset;
+    -webkit-text-fill-color: $text;
+    caret-color: $text;
+  }
+}
+
+.toggle-eye {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: #666666;
+    transition: color 0.2s;
+  }
+
+  &:hover svg { color: $text-sec; }
+}
+
+/* ── Erro de campo ── */
+.field-error {
+  font-size: 12px;
+  color: $error;
+  padding-left: 2px;
+  animation: fadeIn 0.15s ease;
+}
+
+/* ── Lembrar login ── */
+.remember-row {
+  display: flex;
+  align-items: center;
+  margin-top: -4px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+
+  span {
+    font-size: 13px;
+    color: #888888;
+    user-select: none;
+  }
+}
+
+.custom-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid #444444;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s, border-color 0.18s;
+  flex-shrink: 0;
+
+  &.checked {
+    background: $orange;
+    border-color: $orange;
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* ── Erro global ── */
+.global-error {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: $error;
+  animation: fadeIn 0.2s ease;
+}
+
+/* ── Botão principal ── */
+.btn-main {
+  width: 100%;
+  background: $orange;
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  &:hover:not(:disabled) { background: $orange-h; }
+  &:active:not(:disabled) { transform: scale(0.98); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.btn-spinner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Divisor ── */
+.divider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: $border;
+}
+
+.divider-text {
+  font-size: 13px;
+  color: $text-muted;
+  font-weight: 500;
+}
+
+/* ── Botão Google ── */
+.btn-google {
+  width: 100%;
+  background: #ffffff;
+  color: #333333;
+  border: none;
+  border-radius: 50px;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.18s, transform 0.1s;
+
+  &:hover { background: #f0f0f0; }
+}
+
+/* ── Link criar conta ── */
+.register-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: $text-sec;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.google-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ── Esqueceu a senha ── */
+.forgot-text {
+  text-align: center;
+  font-size: 13px;
+  color: $text-muted;
+  margin-top: 4px;
+}
+
+.link-orange {
+  color: $orange;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+/* ── Modal Recuperar Senha ── */
+.forgot-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+.forgot-box {
+  background: #1c1c1e;
+  border-radius: 20px;
+  padding: 32px 24px;
+  width: 100%;
+  max-width: 380px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  border: 1px solid #2a2a2a;
+
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+  }
+
+  p {
+    font-size: 13px;
+    color: #aaa;
+    margin: 0;
+    line-height: 1.5;
+    strong { color: #fff; }
+  }
+}
+
+.forgot-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255,255,255,0.06);
+  border: none;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  cursor: pointer;
+  svg { width: 14px; height: 14px; }
+  &:hover { background: rgba(255,255,255,0.12); color: #fff; }
+}
+
+.forgot-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(255,96,0,0.12);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg { width: 26px; height: 26px; stroke: $orange; }
+}
+
+.forgot-ok-icon {
+  width: 56px;
+  height: 56px;
+  background: rgba(34,197,94,0.12);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg { width: 26px; height: 26px; stroke: #22c55e; }
+}
+
+.forgot-input-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 50px;
+  padding: 0 16px 0 44px;
+  transition: border-color 0.2s;
+
+  &:focus-within { border-color: $orange; }
+
+  svg {
+    position: absolute;
+    left: 14px;
+    width: 17px;
+    height: 17px;
+    color: #555;
+    pointer-events: none;
+  }
+
+  input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    padding: 13px 0;
+    &::placeholder { color: #555; }
+  }
+}
+
+.forgot-error {
+  width: 100%;
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  color: #ef4444;
+  text-align: left;
+}
+
+/* ── Responsividade ── */
+@media (min-width: 480px) {
+  .auth-page {
+    background: #050505;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .auth-header {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .auth-body {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 0 0 20px 20px;
+    background: $page-bg;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+}
+

@@ -1,0 +1,48 @@
+<div class="admin-shell">
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="admin-main">
+
+    <!-- Conteúdo da rota -->
+    <div class="page-wrap">
+      <router-outlet></router-outlet>
+    </div>
+
+  </div>
+
+  <!-- ══════════════ PROFILE MENU (Global) ══════════════ -->
+  <div class="profile-menu-global" *ngIf="showProfileMenu" (click)="closeProfileMenu()">
+    <div class="profile-dropdown" (click)="$event.stopPropagation()">
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">{{ userName }}</div>
+          <div class="profile-email">{{ userEmail }}</div>
+        </div>
+      </div>
+      <div class="profile-divider"></div>
+      <button class="profile-btn" (click)="goToProfile()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Ver Perfil
+      </button>
+      <div class="profile-divider"></div>
+      <button class="logout-btn" (click)="logout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        Sair
+      </button>
+    </div>
+  </div>
+
+</div>

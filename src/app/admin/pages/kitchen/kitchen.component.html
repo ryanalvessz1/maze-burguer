@@ -1,0 +1,142 @@
+<div class="kitchen-page">
+
+  <!-- HEADER LARANJA -->
+  <div class="kitchen-header">
+    <button class="btn-back" (click)="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="header-content">
+      <h1>Kitchen Display</h1>
+      <p class="header-subtitle">Sistema de cozinha - Pedidos em tempo real</p>
+    </div>
+    <div class="header-right">
+      <button class="btn-clear-all"
+              (click)="clearAllOrders()"
+              [disabled]="clearingAll"
+              title="Remover TODOS os pedidos">
+        <span *ngIf="!clearingAll"><svg style="width:13px;height:13px;vertical-align:middle;margin-right:3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Limpar Tudo</span>
+        <span *ngIf="clearingAll">Removendo...</span>
+      </button>
+      <button class="btn-cleanup"
+              (click)="cleanupOrders()"
+              [disabled]="cleaning"
+              title="Remover pedidos entregues e cancelados">
+        <span *ngIf="!cleaning"><svg style="width:13px;height:13px;vertical-align:middle;margin-right:3px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg> Limpar Histórico</span>
+        <span *ngIf="cleaning">Limpando...</span>
+      </button>
+      <div class="counter-badge">
+        <ng-container *ngIf="allOrders$ | async as orders">
+          {{ getCount(orders, ['pending', 'preparing', 'ready', 'delivering']) }} Ativos
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- KANBAN COLUMNS (4 estágios) -->
+  <div class="kanban-section" *ngIf="allOrders$ | async as allOrders">
+
+    <ng-container *ngFor="let col of kanbanColumns">
+      <div class="kanban-column">
+        <div class="column-header">
+          <h3>{{ col.title }}</h3>
+          <span class="column-badge">{{ getCount(allOrders, [col.status]) }}</span>
+        </div>
+        <div class="column-body">
+          <div class="order-card" *ngFor="let order of (allOrders | filter:col.status)"
+            [style.border-color]="statusConfig[order.status].color">
+            <div class="order-header">
+              <div class="order-id">
+                <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                <span>#{{ (order.id || '').substring(0,8).toUpperCase() }}</span>
+              </div>
+              <div class="order-timer" [class]="getUrgencyClass(getElapsedMin(order.createdAt))">
+                {{ getElapsedMin(order.createdAt) }}min
+              </div>
+            </div>
+            <div class="order-items">
+              <div class="item" *ngFor="let item of order.items">
+                <span class="item-qty">{{ item.quantity }}x</span>
+                <span class="item-name">{{ item.name }}</span>
+              </div>
+            </div>
+            <div class="order-info">
+              <span class="info-label">Entrega:</span>
+              <span class="info-value">{{ order.address?.street }}, {{ order.address?.number }}</span>
+            </div>
+            <div class="order-info">
+              <span class="info-label">Pagamento:</span>
+              <span class="info-value">{{ statusLabels[order.paymentMethod] || order.paymentMethod }}</span>
+            </div>
+            <button class="action-btn"
+                    (click)="advanceStatus(order)"
+                    [disabled]="isUpdating(order.id!)">
+              {{ statusConfig[col.status].btnLabel }}
+            </button>
+          </div>
+          <div class="empty-column" *ngIf="(allOrders | filter:col.status).length === 0">
+            Nenhum pedido
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+
+  <!-- LEGENDA E RODAPÉ -->
+  <div class="kitchen-footer">
+    <div class="legend">
+      <div class="legend-item">
+        <span class="legend-dot normal"></span>
+        <span>Normal</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot urgent"></span>
+        <span>Urgente</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-dot late"></span>
+        <span>Atrasado</span>
+      </div>
+    </div>
+    <div class="last-update">
+      Última atualização: {{ lastUpdatedText }}
+    </div>
+  </div>
+
+  <!-- MODAL: VALIDAÇÃO DE CÓDIGO DE ENTREGA -->
+  <div *ngIf="deliveryCodeModal" class="delivery-code-overlay" (click)="closeDeliveryCodeModal()">
+    <div class="delivery-code-modal" (click)="$event.stopPropagation()"
+         *ngIf="(allOrders$ | async) as orders">
+      <ng-container *ngIf="getOrderById(orders, deliveryCodeModal) as order">
+        <div class="dcm-header">
+          <h3>Validar Código de Entrega</h3>
+          <button class="dcm-close" (click)="closeDeliveryCodeModal()"><svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div class="dcm-body">
+          <p class="dcm-order">Pedido: <strong>#{{ (order.id || '').substring(0,8).toUpperCase() }}</strong></p>
+          <p class="dcm-sub">Insira o código de 4 dígitos que o cliente recebeu:</p>
+          <input type="text"
+                 class="dcm-input"
+                 [(ngModel)]="deliveryCodeInput"
+                 [ngModelOptions]="{standalone: true}"
+                 maxlength="4"
+                 inputmode="numeric"
+                 placeholder="0000"
+                 (keydown.enter)="validateAndCompleteDelivery(order)">
+          <span class="dcm-error" *ngIf="deliveryCodeError">{{ deliveryCodeError }}</span>
+          <div class="dcm-buttons">
+            <button class="dcm-btn cancel" (click)="closeDeliveryCodeModal()">Cancelar</button>
+            <button class="dcm-btn confirm"
+                    [disabled]="deliveryCodeInput.length !== 4 || isUpdating(order.id!)"
+                    (click)="validateAndCompleteDelivery(order)">
+              {{ isUpdating(order.id!) ? 'Confirmando...' : 'Confirmar Entrega' }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+</div>

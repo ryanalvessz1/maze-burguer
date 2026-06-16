@@ -1,0 +1,109 @@
+<!-- Overlay escuro -->
+<div class="track-overlay" *ngIf="true">
+  <!-- Modal centralizado -->
+  <div class="track-modal" [@slideUp] *ngIf="!pedido">
+    <div class="modal-spinner">
+      <div class="spinner"></div>
+      <p>Carregando pedido...</p>
+    </div>
+  </div>
+
+  <div class="track-modal" [@slideUp] *ngIf="pedido">
+    <!-- Header -->
+    <div class="track-header">
+      <div class="header-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="header-icon">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <div>
+          <h2>Acompanhe seu Pedido</h2>
+          <span class="order-id">#{{ pedidoId.substring(0,8).toUpperCase() }}</span>
+        </div>
+      </div>
+      <button class="close-btn" (click)="voltar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="label">Status Atual</span>
+        <span class="value orange">{{ statusInfo[pedido.status].label }}</span>
+      </div>
+      <div class="status-item">
+        <span class="label">Tempo Estimado</span>
+        <span class="value orange">~15 min</span>
+      </div>
+    </div>
+
+    <!-- Mensagem do Status -->
+    <div class="status-message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="clock-icon">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <div>
+        <p class="msg-text">{{ statusInfo[pedido.status].msg }}</p>
+        <p class="msg-time">Horário: {{ pedido.updatedAt | date:'HH:mm' }}</p>
+      </div>
+    </div>
+
+    <!-- Detalhes do Pedido -->
+    <div class="order-details">
+      <h3>Detalhes do Pedido</h3>
+      <div class="detail-row">
+        <span>Pedido realizado em:</span>
+        <span>{{ pedido.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+      </div>
+      <div class="detail-row">
+        <span>Tempo decorrido:</span>
+        <span>{{ getElapsedTime(pedido.createdAt) }}</span>
+      </div>
+      <div class="detail-row items-list">
+        <span>Itens:</span>
+        <div class="items">
+          <div class="item" *ngFor="let i of pedido.items">
+            {{ i.quantity }}× {{ i.name }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Código de Confirmação -->
+    <div class="delivery-code-section" *ngIf="pedido.deliveryCode">
+      <h3>Código de Confirmação</h3>
+      <p class="code-subtitle">Apresente este código ao entregador</p>
+      <div class="code-boxes">
+        <div class="code-box" *ngFor="let digit of pedido.deliveryCode.split('')">
+          {{ digit }}
+        </div>
+      </div>
+      <div class="code-warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lock-icon">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Não compartilhe este código com ninguém</span>
+      </div>
+    </div>
+
+    <!-- Footer com Contato -->
+    <div class="track-footer">
+      <p class="contact-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="phone-icon">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        Dúvidas? Ligue: <strong>(11) 9999-9999</strong>
+      </p>
+    </div>
+
+    <!-- Botão Voltar -->
+    <button class="btn-back" (click)="voltar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="back-icon">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Voltar ao Cardápio
+    </button>
+  </div>
+</div>

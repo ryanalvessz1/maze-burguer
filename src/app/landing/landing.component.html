@@ -1,0 +1,331 @@
+<div class="landing">
+
+  <!-- ══ BANNERS DE AVISOS ATIVOS ══ -->
+  <ng-container *ngIf="activeNotices$ | async as notices">
+    <div *ngFor="let notice of notices" class="notice-banner" [class]="'nb-' + notice.type">
+      <span class="nb-icon">
+        <svg *ngIf="notice.type === 'info'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <svg *ngIf="notice.type === 'success'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <svg *ngIf="notice.type === 'warning'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </span>
+      <div class="nb-text">
+        <strong>{{ notice.title }}</strong>
+        <span>{{ notice.message }}</span>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 1 — HERO
+  ═══════════════════════════════════════════ -->
+  <section class="hero">
+
+    <!-- Imagem de fundo -->
+    <div class="hero-bg"></div>
+
+    <!-- Botão Painel Administrativo -->
+    <button class="admin-btn" (click)="goToPainel()">Painel Administrativo</button>
+
+    <!-- Conteúdo hero -->
+    <div class="hero-content">
+      <p class="hero-eyebrow animate hero-anim" style="--delay:0ms">Dark Kitchen Premium</p>
+
+      <h1 class="hero-title animate hero-anim" style="--delay:150ms">
+        <span class="orange">MAZE</span><br>BURGER
+      </h1>
+
+      <p class="hero-sub animate hero-anim" style="--delay:280ms">
+        O Melhor Hambúrguer Artesanal da Região
+      </p>
+
+      <p class="hero-desc animate hero-anim" style="--delay:380ms">
+        Ingredientes selecionados, carne 180g feita na hora,<br>entregue em até 35 minutos na sua porta.
+      </p>
+
+      <button class="btn-hero animate hero-anim" style="--delay:500ms" (click)="goToMenu()">
+        Ver Cardápio e Fazer Pedido →
+      </button>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint">
+      <div class="scroll-arrow">↓</div>
+      <span>Role para saber mais</span>
+    </div>
+
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 2 — STATS
+  ═══════════════════════════════════════════ -->
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item animate" style="--delay:0ms">
+        <span class="stat-number">2K+</span>
+        <span class="stat-label">Clientes Satisfeitos</span>
+      </div>
+      <div class="stat-item animate" style="--delay:100ms">
+        <span class="stat-number">4.9</span>
+        <span class="stat-label">Avaliação Média</span>
+      </div>
+      <div class="stat-item animate" style="--delay:200ms">
+        <span class="stat-number">35min</span>
+        <span class="stat-label">Tempo de Entrega</span>
+      </div>
+      <div class="stat-item animate" style="--delay:300ms">
+        <span class="stat-number">100%</span>
+        <span class="stat-label">Artesanal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 3 — DIFERENCIAIS
+  ═══════════════════════════════════════════ -->
+  <section class="diff-section">
+    <div class="section-inner">
+
+      <div class="section-header">
+        <h2 class="animate" style="--delay:0ms">
+          Por Que Somos <span class="orange">Diferentes?</span>
+        </h2>
+        <p class="animate" style="--delay:120ms">
+          Cada detalhe foi pensado para você ter a melhor experiência
+        </p>
+      </div>
+
+      <div class="diff-grid">
+
+        <div class="diff-card animate" style="--delay:0ms">
+          <div class="diff-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+              <line x1="6" y1="17" x2="18" y2="17"/>
+            </svg>
+          </div>
+          <h3>Carne Premium 180g</h3>
+          <p>Blend exclusivo de carne bovina selecionada, temperada na hora para máximo sabor e suculência.</p>
+        </div>
+
+        <div class="diff-card animate" style="--delay:120ms">
+          <div class="diff-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="8" r="6"/>
+              <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+            </svg>
+          </div>
+          <h3>Pão Artesanal Fresco</h3>
+          <p>Pães brioche entregues frescos toda manhã, macios por dentro e levemente tostados por fora.</p>
+        </div>
+
+        <div class="diff-card animate" style="--delay:240ms">
+          <div class="diff-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <h3>Entrega Expressa</h3>
+          <p>Do forno à sua porta em até 35 minutos. Rastreamento em tempo real pelo app.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 4 — COMO FUNCIONA
+  ═══════════════════════════════════════════ -->
+  <section class="how-section">
+    <div class="section-inner">
+
+      <div class="section-header">
+        <h2 class="animate" style="--delay:0ms">
+          Como <span class="orange">Funciona?</span>
+        </h2>
+        <p class="animate" style="--delay:120ms">
+          Simples, rápido e delicioso
+        </p>
+      </div>
+
+      <div class="how-grid">
+        <div class="how-step animate" style="--delay:0ms">
+          <div class="step-circle">1</div>
+          <h3>Escolha seu Lanche</h3>
+          <p>Navegue pelo nosso cardápio completo com hambúrgueres, batatas e bebidas.</p>
+        </div>
+        <div class="how-step animate" style="--delay:150ms">
+          <div class="step-circle">2</div>
+          <h3>Faça seu Pedido</h3>
+          <p>Informe o endereço, escolha a forma de pagamento e confirme em segundos.</p>
+        </div>
+        <div class="how-step animate" style="--delay:300ms">
+          <div class="step-circle">3</div>
+          <h3>Receba em Casa</h3>
+          <p>Acompanhe o preparo e a entrega em tempo real até bater na sua porta.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 5 — DEPOIMENTOS
+  ═══════════════════════════════════════════ -->
+  <section class="reviews-section">
+    <div class="section-inner">
+
+      <div class="section-header">
+        <h2 class="animate" style="--delay:0ms">
+          O Que Dizem Nossos <span class="orange">Clientes</span>
+        </h2>
+        <p class="animate" style="--delay:120ms">
+          Mais de 2.000 clientes satisfeitos e contando
+        </p>
+      </div>
+
+      <div class="reviews-grid">
+        <div class="review-card animate" *ngFor="let r of testimonials; let i = index"
+             [style]="'--delay:' + (i * 120) + 'ms'">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"{{ r.text }}"</p>
+          <span class="review-name">— {{ r.name }}</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 6 — VANTAGENS
+  ═══════════════════════════════════════════ -->
+  <section class="perks-section">
+    <div class="section-inner">
+
+      <div class="section-header">
+        <h2 class="animate" style="--delay:0ms">
+          Todas as <span class="orange">Vantagens</span> em Um Só Lugar
+        </h2>
+      </div>
+
+      <div class="perks-list">
+        <div class="perk-item animate slide-left"
+             *ngFor="let perk of perks; let i = index"
+             [style]="'--delay:' + (i * 60) + 'ms'">
+          <svg class="perk-check" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span>{{ perk }}</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 7 — ÁREA DO ENTREGADOR
+  ═══════════════════════════════════════════ -->
+  <section class="delivery-section">
+    <div class="delivery-card">
+
+      <div class="delivery-left">
+        <div class="delivery-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18.5" cy="17.5" r="2.5"/>
+            <circle cx="7.5" cy="17.5" r="2.5"/>
+            <path d="M5 17.5h-3v-11l5-5h9l4 5v11h-1.5"/>
+            <path d="M10 17.5h5"/>
+          </svg>
+          ÁREA DO ENTREGADOR
+        </div>
+
+        <h2 class="animate" style="--delay:0ms">
+          Seja um Parceiro Maze Burger
+        </h2>
+        <p class="animate" style="--delay:100ms">
+          Junte-se à nossa rede de entregadores parceiros. Rotas otimizadas, bons ganhos e horário flexível para trabalhar no seu ritmo.
+        </p>
+
+        <div class="delivery-perks animate" style="--delay:200ms">
+          <div class="dp-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+            <span>Rotas Otimizadas</span>
+          </div>
+          <div class="dp-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            <span>Bons Ganhos</span>
+          </div>
+          <div class="dp-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Horário Flexível</span>
+          </div>
+        </div>
+
+        <button class="btn-delivery animate" style="--delay:300ms" routerLink="/entregador">
+          Acessar Sistema de Entregas →
+        </button>
+      </div>
+
+      <div class="delivery-right animate" style="--delay:150ms">
+        <div class="delivery-stat">
+          <div class="ds-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18.5" cy="17.5" r="2.5"/><circle cx="7.5" cy="17.5" r="2.5"/>
+              <path d="M5 17.5h-3v-11l5-5h9l4 5v11h-1.5"/><path d="M10 17.5h5"/>
+            </svg>
+          </div>
+          <span class="ds-number">15+</span>
+          <span class="ds-label">Entregadores Ativos</span>
+        </div>
+        <div class="delivery-stat">
+          <div class="ds-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </div>
+          <span class="ds-number">R$2.5k</span>
+          <span class="ds-label">Ganho Médio Mensal</span>
+        </div>
+        <div class="delivery-stat">
+          <div class="ds-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </div>
+          <span class="ds-number">500+</span>
+          <span class="ds-label">Entregas Este Mês</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SEÇÃO 8 — CTA FINAL
+  ═══════════════════════════════════════════ -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2 class="animate" style="--delay:0ms">
+        Pronto Para <span class="orange">Experimentar?</span>
+      </h2>
+      <p class="animate" style="--delay:120ms">
+        Peça agora e receba em até 35 minutos. Sem complicação.
+      </p>
+      <button class="btn-hero animate" style="--delay:240ms" (click)="goToMenu()">
+        Ver Cardápio Completo →
+      </button>
+      <p class="cta-hint animate" style="--delay:360ms">
+        Não precisa de cartão de crédito para ver o cardápio
+      </p>
+    </div>
+  </section>
+
+</div>

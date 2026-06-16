@@ -1,0 +1,138 @@
+<!-- Backdrop -->
+<div class="profile-backdrop" (click)="goBack()"></div>
+
+<!-- Loading state -->
+<div *ngIf="isLoading" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); z-index: 1000">
+  <div style="background: white; padding: 20px; border-radius: 8px; text-align: center">
+    <svg style="width:32px;height:32px;animation:spin 1s linear infinite;display:block;margin: 0 auto 8px" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+    <p style="margin: 0; font-size: 12px; color: #666">Carregando perfil...</p>
+  </div>
+  <style>@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }</style>
+</div>
+
+<!-- Drawer -->
+<div class="profile-drawer" *ngIf="!isLoading">
+
+  <!-- HEADER -->
+  <div class="drawer-header">
+    <div class="drawer-user" *ngIf="userData$ | async as user">
+      <div class="user-avatar">{{ user?.name?.charAt(0).toUpperCase() || '?' }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ user?.name }}</div>
+        <div class="user-email">{{ user?.email }}</div>
+      </div>
+    </div>
+    <button class="close-btn" (click)="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- STATS -->
+  <div class="drawer-stats" *ngIf="orders$ | async as orders">
+    <div class="stat-chip">
+      <span class="stat-num">{{ orders.length }}</span>
+      <span class="stat-lbl">Pedidos</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-num">{{ getCompletedOrders(orders).length }}</span>
+      <span class="stat-lbl">Entregues</span>
+    </div>
+    <div class="stat-chip">
+      <span class="stat-num">{{ getInProgressOrders(orders).length }}</span>
+      <span class="stat-lbl">Ativos</span>
+    </div>
+  </div>
+
+  <!-- ABAS -->
+  <div class="drawer-tabs">
+    <button [class.active]="activeTab === 'pedidos'" (click)="activeTab = 'pedidos'">Pedidos</button>
+    <button [class.active]="activeTab === 'chat'"    (click)="activeTab = 'chat'">Histórico</button>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div class="drawer-body">
+
+    <!-- ABA: PEDIDOS -->
+    <div *ngIf="activeTab === 'pedidos'">
+      <ng-container *ngIf="orders$ | async as orders">
+
+        <!-- Em Andamento -->
+        <div *ngIf="getInProgressOrders(orders).length > 0">
+          <p class="list-label">Em andamento</p>
+          <div class="order-card active-card" *ngFor="let order of getInProgressOrders(orders)">
+            <div class="oc-row">
+              <span class="oc-id">#{{ (order.id || '').substring(0,8).toUpperCase() }}</span>
+              <span class="oc-badge" [class]="order.status">{{ statusLabels[order.status] }}</span>
+            </div>
+            <p class="oc-items">{{ order.items?.[0]?.name }}{{ order.items?.length > 1 ? ' +' + (order.items.length - 1) : '' }}</p>
+            <div class="oc-foot">
+              <span class="oc-total">R$ {{ order.total | number:'1.2-2' }}</span>
+              <div class="oc-actions">
+                <button class="oc-btn oc-track" (click)="trackOrder(order)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Rastrear
+                </button>
+                <button class="oc-btn oc-repeat" (click)="repeatOrder(order)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.89"/></svg>
+                  Repetir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vazio -->
+        <div *ngIf="getInProgressOrders(orders).length === 0" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <p>Nenhum pedido ativo</p>
+          <button (click)="goBack()">Fazer pedido</button>
+        </div>
+
+      </ng-container>
+    </div>
+
+    <!-- ABA: HISTÓRICO -->
+    <div *ngIf="activeTab === 'chat'">
+      <ng-container *ngIf="orders$ | async as orders">
+
+        <div *ngIf="getCompletedOrders(orders).length > 0">
+          <div class="order-card" *ngFor="let order of getCompletedOrders(orders)">
+            <div class="oc-row">
+              <span class="oc-id">#{{ (order.id || '').substring(0,8).toUpperCase() }}</span>
+              <span class="oc-badge" [class]="order.status">{{ statusLabels[order.status] }}</span>
+            </div>
+            <p class="oc-items">{{ order.items?.[0]?.name }}{{ order.items?.length > 1 ? ' +' + (order.items.length - 1) : '' }}</p>
+            <div class="oc-foot">
+              <span class="oc-total">R$ {{ order.total | number:'1.2-2' }}</span>
+              <div class="oc-actions">
+                <button class="oc-btn oc-track" (click)="trackOrder(order)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Rastrear
+                </button>
+                <button class="oc-btn oc-repeat" (click)="repeatOrder(order)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.89"/></svg>
+                  Repetir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="getCompletedOrders(orders).length === 0" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <p>Nenhum pedido no histórico</p>
+        </div>
+
+      </ng-container>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="drawer-footer">
+    <button class="btn-logout" (click)="logout()">Sair da conta</button>
+  </div>
+
+</div>

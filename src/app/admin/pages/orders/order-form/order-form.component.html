@@ -1,0 +1,114 @@
+<div class="order-form-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-back">
+      <button class="btn-back" (click)="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+    <div class="header-content">
+      <h1>Novo Pedido</h1>
+      <p class="header-subtitle">Criar novo pedido na loja</p>
+    </div>
+  </div>
+
+  <!-- Form Container -->
+  <div class="form-container">
+    <form [formGroup]="form">
+      <!-- Dados do Cliente -->
+      <div class="form-section">
+        <h2>Dados do Cliente</h2>
+
+        <div class="form-group">
+          <label>Nome do Cliente *</label>
+          <input
+            type="text"
+            formControlName="customerName"
+            placeholder="Nome completo"
+            class="form-input">
+          <span class="error" *ngIf="form.get('customerName')?.errors?.['required']">
+            Campo obrigatório
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Tipo de Entrega *</label>
+          <select formControlName="deliveryType" class="form-input">
+            <option value="delivery">Delivery</option>
+            <option value="retirada">Retirada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Seleção de Produtos -->
+      <div class="form-section">
+        <h2>Produtos</h2>
+
+        <div class="product-selector">
+          <div class="form-group">
+            <label>Produto *</label>
+            <select formControlName="productId" class="form-input">
+              <option value="">Selecione um produto</option>
+              <option *ngFor="let product of products" [value]="product.id">
+                {{ product.name }} - R$ {{ product.price | number:'1.2-2' }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Quantidade *</label>
+            <input
+              type="number"
+              formControlName="quantity"
+              min="1"
+              class="form-input"
+              style="max-width: 100px;">
+          </div>
+
+          <button type="button" (click)="addItem()" class="btn-add">
+            + Adicionar Item
+          </button>
+        </div>
+
+        <!-- Lista de Itens -->
+        <div class="items-list" *ngIf="selectedItems.length > 0">
+          <h3>Itens do Pedido</h3>
+          <div class="item-row" *ngFor="let item of selectedItems">
+            <div class="item-info">
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-qty">Qtd: {{ item.quantity }}</span>
+            </div>
+            <div class="item-price">R$ {{ (item.price * item.quantity) | number:'1.2-2' }}</div>
+            <button type="button" (click)="removeItem(item.id)" class="btn-remove">
+              <svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo -->
+      <div class="form-section summary" *ngIf="selectedItems.length > 0">
+        <div class="summary-row">
+          <span>Total:</span>
+          <span class="total">R$ {{ getTotalPrice() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <!-- Botões -->
+      <div class="form-actions">
+        <button type="button" (click)="goBack()" class="btn-cancel">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="submitOrder()"
+          [disabled]="loading || selectedItems.length === 0"
+          class="btn-submit">
+          {{ loading ? 'Criando...' : 'Confirmar Pedido' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

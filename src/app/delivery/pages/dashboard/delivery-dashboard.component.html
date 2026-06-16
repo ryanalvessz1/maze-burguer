@@ -1,0 +1,276 @@
+<div class="delivery-container" *ngIf="!isLoading; else loadingState">
+  <!-- HEADER LARANJA -->
+  <div class="delivery-header">
+    <div class="deliverer-info">
+      <img *ngIf="deliverer?.photoURL" [src]="deliverer?.photoURL" class="avatar" alt="Avatar">
+      <svg *ngIf="!deliverer?.photoURL" class="avatar avatar-default" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/>
+      </svg>
+      <div>
+        <div class="deliverer-name">Olá, {{ deliverer?.name }}</div>
+        <div class="deliverer-status"
+             [class.online]="deliverer?.status === 'online'">
+          <span class="status-dot" [class.online]="deliverer?.status === 'online'" [class.offline]="deliverer?.status !== 'online'"></span>
+          {{ deliverer?.status === 'online' ? 'Online' : 'Offline' }}
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Voltar ao site do cliente (sem deslogar) -->
+      <button class="btn-home" (click)="goToSite()" title="Ir para o Site">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </button>
+      <!-- Deslogar completamente -->
+      <button class="btn-logout" (click)="logout()" title="Deslogar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+        </svg>
+      </button>
+      <button class="btn-toggle-status"
+              [class.online]="deliverer?.status === 'online'"
+              (click)="toggleOnline()"
+              [title]="deliverer?.status === 'online' ? 'Ficar Offline' : 'Ficar Online'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4M12 8h.01"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Hoje</div>
+      <div class="kpi-value">
+        R$ {{ deliverer?.todayEarnings | number:'1.2-2' }}
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Entregas</div>
+      <div class="kpi-value">{{ deliverer?.todayDeliveries }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rating</div>
+      <div class="kpi-value">{{ deliverer?.rating | number:'1.1-1' }} <svg style="width:14px;height:14px;vertical-align:middle" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    </div>
+  </div>
+
+  <!-- ABAS -->
+  <div class="tab-bar">
+    <button [class.active]="activeTab === 'pedidos'" (click)="activeTab = 'pedidos'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Pedidos
+    </button>
+    <button [class.active]="activeTab === 'historico'" (click)="activeTab = 'historico'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Histórico
+      <span class="tab-count" *ngIf="deliveredOrders.length > 0">{{ deliveredOrders.length }}</span>
+    </button>
+  </div>
+
+  <!-- BANNER: ENTREGA CONCLUÍDA -->
+  <div class="delivery-success-banner" *ngIf="deliveryJustCompleted">
+    <div class="dsb-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+    </div>
+    <div class="dsb-content">
+      <div class="dsb-title">Entrega Confirmada!</div>
+      <div class="dsb-sub">Pedido de <strong>{{ lastDeliveredName }}</strong> entregue com sucesso.</div>
+    </div>
+    <button class="dsb-close" (click)="dismissDeliverySuccess()"><svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+
+  <!-- ══ ABA: PEDIDOS ══ -->
+  <ng-container *ngIf="activeTab === 'pedidos'">
+
+  <!-- ENTREGA EM ANDAMENTO -->
+  <div class="current-delivery" *ngIf="currentOrder">
+    <div class="cd-header"><svg style="width:18px;height:18px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg> Entrega em Andamento</div>
+    <div class="cd-customer">
+      <strong>Cliente:</strong> {{ currentOrder.userName }}
+    </div>
+    <div class="cd-address">
+      <strong>Endereço:</strong> {{ getAddressShort(currentOrder) }}
+    </div>
+    <div class="cd-payment">
+      <strong>Pagamento:</strong> {{ currentOrder.paymentMethod | uppercase }}
+    </div>
+    <div class="cd-total">
+      <strong>Total:</strong> R$ {{ currentOrder.total | number:'1.2-2' }}
+    </div>
+
+    <!-- Pedido aceito — buscando na cozinha -->
+    <div *ngIf="currentOrder.deliveryStatus === 'accepted'" class="cd-actions">
+      <div class="cd-status-info"><svg style="width:16px;height:16px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Vá até a Maze Burger buscar o pedido</div>
+      <button class="btn-maps" (click)="openMaps()">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Abrir Google Maps
+      </button>
+      <button class="btn-pickup" (click)="confirmPickup()">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-5l-3 7h11l-3-7z"/><path d="M15 6l2 4"/></svg> Saindo para Entrega
+      </button>
+      <button class="btn-cancel-delivery" (click)="cancelCurrentDelivery()" [disabled]="cancelling">
+        <svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        {{ cancelling ? 'Cancelando...' : 'Cancelar Entrega' }}
+      </button>
+    </div>
+
+    <!-- Saiu para entrega — a caminho do cliente -->
+    <div *ngIf="currentOrder.deliveryStatus === 'picked'" class="cd-actions">
+      <div class="cd-status-info"><svg style="width:16px;height:16px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> A caminho do cliente</div>
+      <button class="btn-maps" (click)="openMaps()">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Abrir Google Maps
+      </button>
+      <button class="btn-confirm-delivery" (click)="openConfirmModal()">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Confirmar Entrega
+      </button>
+      <button class="btn-cancel-delivery" (click)="cancelCurrentDelivery()" [disabled]="cancelling">
+        <svg style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        {{ cancelling ? 'Cancelando...' : 'Cancelar Entrega' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- PEDIDOS DISPONÍVEIS -->
+  <div class="available-orders" *ngIf="!currentOrder">
+    <div class="section-title">
+      Pedidos Disponíveis
+      <span *ngIf="!loadingOrders">({{ availableOrders.length }})</span>
+    </div>
+
+    <div *ngIf="loadingOrders" class="no-orders loading-orders">
+      <div class="orders-spinner"></div>
+      Buscando pedidos...
+    </div>
+
+    <div *ngIf="!loadingOrders && availableOrders.length === 0" class="no-orders">
+      Nenhum pedido disponível no momento
+    </div>
+
+    <div class="order-card"
+         *ngFor="let order of availableOrders">
+      <div class="order-card-header">
+        <div>
+          <div class="order-restaurant">Maze Burger</div>
+          <div class="order-address">
+            {{ getAddressShort(order) }}
+          </div>
+          <div class="order-meta">
+            ~30 min • {{ order.address?.neighborhood || 'Região' }}
+          </div>
+        </div>
+        <div class="order-fee">
+          R$ {{ order.deliveryFee | number:'1.2-2' }}
+        </div>
+      </div>
+      <button class="btn-accept" (click)="acceptOrder(order)">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Aceitar Pedido
+      </button>
+    </div>
+  </div>
+
+  </ng-container><!-- fim aba pedidos -->
+
+  <!-- ══ ABA: HISTÓRICO ══ -->
+  <div class="history-section" *ngIf="activeTab === 'historico'">
+
+    <!-- Resumo de ganhos -->
+    <div class="hist-summary">
+      <div class="hs-item">
+        <span class="hs-num">{{ deliveredOrders.length }}</span>
+        <span class="hs-lbl">Total de entregas</span>
+      </div>
+      <div class="hs-divider"></div>
+      <div class="hs-item">
+        <span class="hs-num">R$ {{ totalEarnings | number:'1.2-2' }}</span>
+        <span class="hs-lbl">Total ganho</span>
+      </div>
+    </div>
+
+    <!-- Vazio -->
+    <div class="hist-empty" *ngIf="deliveredOrders.length === 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <p>Nenhuma entrega realizada ainda</p>
+    </div>
+
+    <!-- Cards -->
+    <div class="hist-card" *ngFor="let o of deliveredOrders">
+      <div class="hc-top">
+        <span class="hc-id">#{{ (o.id || '').substring(0,8).toUpperCase() }}</span>
+        <span class="hc-date">{{ formatDeliveredAt(o) }}</span>
+      </div>
+      <div class="hc-customer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        {{ o.userName }}
+      </div>
+      <div class="hc-address">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        {{ getAddressShort(o) }}
+      </div>
+      <div class="hc-foot">
+        <div class="hc-total">
+          <span class="hc-foot-lbl">Pedido</span>
+          R$ {{ o.total | number:'1.2-2' }}
+        </div>
+        <div class="hc-fee">
+          <span class="hc-foot-lbl">Seu ganho</span>
+          + R$ {{ o.deliveryFee | number:'1.2-2' }}
+        </div>
+      </div>
+    </div>
+
+  </div><!-- fim aba histórico -->
+
+</div>
+
+<!-- MODAL CONFIRMAR ENTREGA COM CÓDIGO -->
+<div class="modal-overlay" *ngIf="showConfirmModal">
+  <div class="modal-box">
+    <h3><svg style="width:18px;height:18px;vertical-align:middle;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Confirmar Entrega</h3>
+    <p>Peça ao cliente o código de 4 dígitos</p>
+    <div class="code-input-row">
+      <input type="text"
+             [(ngModel)]="deliveryCodeInput"
+             [ngModelOptions]="{standalone:true}"
+             maxlength="4"
+             placeholder="0000"
+             class="code-input"
+             inputmode="numeric">
+    </div>
+    <div class="code-error" *ngIf="codeError">{{ codeError }}</div>
+    <div class="modal-actions">
+      <button (click)="showConfirmModal=false" class="btn-cancel">
+        Cancelar
+      </button>
+      <button (click)="confirmDelivery()" class="btn-confirm"
+              [disabled]="deliveryCodeInput.length !== 4 || confirming">
+        <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        {{ confirming ? 'Validando...' : 'Confirmar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingState>
+  <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #000">
+    <div style="text-align: center; color: #fff">
+      <div style="margin-bottom: 16px; animation: spin 1s linear infinite">
+        <svg style="width:40px;height:40px" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+      </div>
+      <p style="margin: 0; font-size: 14px">Carregando sistema de entregas...</p>
+    </div>
+    <style>
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+    </style>
+  </div>
+</ng-template>

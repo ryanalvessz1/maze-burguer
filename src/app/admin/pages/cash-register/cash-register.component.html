@@ -1,0 +1,129 @@
+<div class="cash-page">
+  <!-- HEADER LARANJA -->
+  <div class="cash-header">
+    <button class="btn-back" (click)="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="header-content">
+      <h1>Gestão de Caixa</h1>
+      <p class="header-subtitle">Controle de abertura e fechamento - Maze Burger</p>
+    </div>
+    <button class="btn-header" [ngClass]="{ 'btn-fechar': caixaAberto }"
+            (click)="caixaAberto ? fecharCaixa() : abrirFormAbertura()" [disabled]="loading">
+      {{ loading ? 'Aguarde...' : (caixaAberto ? 'Fechar Caixa' : 'Abrir Caixa') }}
+    </button>
+  </div>
+
+  <!-- MODAL DE ABERTURA -->
+  <div class="modal-overlay" *ngIf="showFormAbertura">
+    <div class="modal-card">
+      <h3 class="modal-title">Abrir Caixa</h3>
+
+      <div class="form-group">
+        <label>Operador responsável *</label>
+        <input type="text"
+               [(ngModel)]="formOperador"
+               [ngModelOptions]="{standalone: true}"
+               placeholder="Nome do operador"
+               class="input-field">
+      </div>
+
+      <div class="form-group">
+        <label>Valor inicial do caixa (R$)</label>
+        <input type="number"
+               [(ngModel)]="formValorInicial"
+               [ngModelOptions]="{standalone: true}"
+               placeholder="0,00"
+               min="0"
+               step="0.01"
+               class="input-field">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" (click)="showFormAbertura = false">Cancelar</button>
+        <button class="btn-confirm"
+                (click)="confirmarAberturaCaixa()"
+                [disabled]="loading || !formOperador.trim()">
+          {{ loading ? 'Confirmando...' : 'Confirmar Abertura' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO FECHADO -->
+  <div class="cash-content" *ngIf="!caixaAberto && !showFormAbertura">
+    <div class="cash-card-wrapper">
+      <div class="cash-card closed">
+        <div class="cash-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="1"></circle>
+            <path d="M9 6H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-4"></path>
+            <path d="M16 13.5a1.5 1.5 0 0 0-3 0"></path>
+          </svg>
+        </div>
+        <h2 class="cash-title">Nenhum caixa aberto</h2>
+        <p class="cash-subtitle">Abra o caixa para começar a registrar as vendas do dia.</p>
+        <button class="btn-action" (click)="abrirFormAbertura()" [disabled]="loading">
+          {{ loading ? 'Abrindo...' : 'Abrir Caixa' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTADO ABERTO -->
+  <div class="cash-content" *ngIf="caixaAberto">
+    <div class="cash-card-wrapper">
+      <div class="cash-card open">
+        <div class="status-badge">Caixa Aberto</div>
+
+        <div class="opening-info">
+          <div class="info-row">
+            <span class="label">Operador:</span>
+            <span class="value">{{ operadorNome }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Aberto às:</span>
+            <span class="value">{{ horarioAbertura | date:'HH:mm - dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Valor inicial:</span>
+            <span class="value">R$ {{ valorAbertura | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-card vendas">
+            <span class="summary-label">Total Vendas</span>
+            <span class="summary-value">R$ {{ totalVendasDia | number:'1.2-2' }}</span>
+          </div>
+          <div class="summary-card pedidos">
+            <span class="summary-label">Pedidos Hoje</span>
+            <span class="summary-value">{{ totalPedidosDia }}</span>
+          </div>
+          <div class="summary-card entregues">
+            <span class="summary-label">Entregues</span>
+            <span class="summary-value">{{ totalEntreguesDia }}</span>
+          </div>
+          <div class="summary-card ticket">
+            <span class="summary-label">Ticket Médio</span>
+            <span class="summary-value">R$ {{ ticketMedioDia | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div class="ultimo-pedido" *ngIf="ultimoPedido">
+          <h4>Último Pedido</h4>
+          <p><strong>{{ ultimoPedido.userName }}</strong> - R$ {{ ultimoPedido.total | number:'1.2-2' }}</p>
+          <p class="pedido-hora">{{ ultimoPedido.createdAt?.toDate?.() || ultimoPedido.createdAt | date:'HH:mm:ss' }}</p>
+        </div>
+
+        <button class="btn-action fechar" (click)="fecharCaixa()" [disabled]="loading">
+          {{ loading ? 'Fechando...' : 'Fechar Caixa' }}
+        </button>
+
+        <p class="closing-note">Ao fechar, um resumo será salvo.</p>
+      </div>
+    </div>
+  </div>
+</div>

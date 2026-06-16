@@ -1,0 +1,79 @@
+<div class="order-detail-page" *ngIf="order$ | async as order; else loading">
+  <div class="pg-header">
+    <h1>
+      <svg style="width:18px;height:18px;vertical-align:middle;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg> #{{ (order.id || '').substring(0,8).toUpperCase() }}
+      <span class="badge" [class]="order.status">{{ statusLabels[order.status] }}</span>
+    </h1>
+    <button class="back-btn" (click)="goBack()">← Pedidos</button>
+  </div>
+
+  <div class="content">
+
+    <!-- Atualizar status -->
+    <div class="card status-control" *ngIf="order.status !== 'delivered' && order.status !== 'cancelled'">
+      <h3>Atualizar status</h3>
+      <div class="status-buttons">
+        <button
+          *ngFor="let step of statusSteps"
+          class="status-btn"
+          [class.current]="step === order.status"
+          [class.done]="statusSteps.indexOf(step) < statusSteps.indexOf(order.status)"
+          (click)="updateStatus(order.id!, step)"
+          [disabled]="updating">
+          {{ statusLabels[step] }}
+        </button>
+      </div>
+      <div class="next-action" *ngIf="nextStatus(order.status) as next">
+        <button class="btn-primary" (click)="updateStatus(order.id!, next)" [disabled]="updating">
+          {{ updating ? 'Atualizando...' : '→ Avançar para: ' + statusLabels[next] }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Dados do cliente -->
+    <div class="card">
+      <h3>Cliente</h3>
+      <p><svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> {{ order.userName }}</p>
+      <p *ngIf="order.address"><svg style="width:14px;height:14px;vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> {{ order.address.street }}, {{ order.address.number }} - {{ order.address.neighborhood }}, {{ order.address.city }}</p>
+    </div>
+
+    <!-- Itens -->
+    <div class="card">
+      <h3>Itens do pedido</h3>
+      <div class="item-row" *ngFor="let item of order.items">
+        <img [src]="item.imageUrl" [alt]="item.name">
+        <div class="item-info">
+          <span>{{ item.quantity }}x {{ item.name }}</span>
+          <span class="item-note" *ngIf="item.note">Obs: {{ item.note }}</span>
+        </div>
+        <span class="item-price">R$ {{ item.subtotal | number:'1.2-2' }}</span>
+      </div>
+      <hr class="divider">
+      <div class="total-row">
+        <span>Subtotal</span><span>R$ {{ order.subtotal | number:'1.2-2' }}</span>
+      </div>
+      <div class="total-row">
+        <span>Entrega</span><span>R$ {{ order.deliveryFee | number:'1.2-2' }}</span>
+      </div>
+      <div class="total-row grand">
+        <span>Total</span><span>R$ {{ order.total | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- Pagamento -->
+    <div class="card">
+      <h3>Pagamento</h3>
+      <div class="pay-row"><span>Método</span><span>PIX</span></div>
+      <div class="pay-row"><span>Status</span>
+        <span class="badge" [class]="order.status === 'delivered' ? 'paid' : order.paymentStatus">
+          {{ order.status === 'delivered' || order.paymentStatus !== 'pending' ? 'Concluído' : 'Pendente' }}
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading-container"><div class="spinner"></div></div>
+</ng-template>

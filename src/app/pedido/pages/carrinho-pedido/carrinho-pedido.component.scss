@@ -1,0 +1,17 @@
+.page { background: var(--dark); min-height: 100vh; color: var(--text); font-family: 'Poppins',sans-serif; padding-bottom: 40px; }
+.header { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--border); button { background: none; border: none; color: var(--text-secondary); font-size: 0.9rem; cursor: pointer; font-family: inherit; &:hover { color: var(--primary); } } h1 { font-size: 1.1rem; font-weight: 700; } }
+.empty { text-align: center; padding: 80px 16px; p { color: var(--text-secondary); margin-bottom: 20px; } }
+.items { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.item { display: flex; gap: 12px; align-items: center; img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; } }
+.info { flex: 1; }
+.name { font-size: 0.9rem; font-weight: 600; display: block; }
+.note { font-size: 0.75rem; color: var(--text-secondary); display: block; }
+.qty-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; button { background: var(--surface); border: 1px solid var(--border); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; color: var(--text); font-size: 1rem; } span { font-size: 0.9rem; font-weight: 600; min-width: 20px; text-align: center; } }
+.right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sub { color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+.del { background: none; border: none; cursor: pointer; font-size: 1rem; }
+.summary { margin: 0 16px; padding: 14px; .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.875rem; border-bottom: 1px solid var(--border); &:last-child { border: none; } &.total { font-weight: 700; font-size: 1rem; } } .green { color: var(--success); } .orange { color: var(--primary); } }
+.min-warn { margin: 12px 16px; padding: 10px 14px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; color: var(--warning); font-size: 0.85rem; }
+.actions { padding: 16px; }
+.btn-main { width: 100%; background: var(--primary); color: #fff; border: none; border-radius: 50px; padding: 15px; font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; &:disabled { opacity: 0.4; cursor: not-allowed; } &:hover:not(:disabled) { background: var(--primary-dark); } }
+.btn-sec { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 50px; padding: 12px 24px; font-family: inherit; cursor: pointer; }
