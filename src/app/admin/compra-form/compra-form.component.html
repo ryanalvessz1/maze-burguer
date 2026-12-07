@@ -19,7 +19,7 @@
   <div class="painel">
     <h2>Itens</h2>
     <div class="tabela-wrap">
-      <table class="tabela">
+      <table class="tabela tabela-form">
         <thead><tr><th>Ingrediente</th><th class="num">Quantidade</th><th class="num">Preço unitário</th><th class="num">Subtotal</th><th></th></tr></thead>
         <tbody formArrayName="itens">
           <tr *ngFor="let linha of itens.controls; let i = index" [formGroupName]="i">
