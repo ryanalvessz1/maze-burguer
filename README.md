@@ -11,7 +11,7 @@ Projeto da disciplina do prof. Thiago Silva (UNASP), baseado no SRS **Comanda Di
 | Front-end (Angular) | ⚠️ PREENCHER: `https://<projeto>.vercel.app` |
 | API (Spring Boot) | ⚠️ PREENCHER: `https://<servico>.onrender.com/api` |
 | Swagger | ⚠️ PREENCHER: `https://<servico>.onrender.com/swagger-ui.html` |
-| Vídeo pitch (YouTube) | ⚠️ PREENCHER |
+| Repositório | ⚠️ PREENCHER |
 
 > O plano gratuito do Render "dorme" após 15 min sem acesso. O primeiro acesso pode levar cerca de 50 s.
 
