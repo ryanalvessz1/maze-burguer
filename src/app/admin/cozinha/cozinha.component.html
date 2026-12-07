@@ -1,0 +1,56 @@
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Cozinha</h1>
+    <p>Fila de produção · atualiza sozinho a cada 20s
+      <span *ngIf="atualizadoEm"> · última atualização {{ atualizadoEm | date: 'HH:mm:ss' }}</span></p>
+  </div>
+  <button class="btn" (click)="recarregar()">↻ Atualizar</button>
+</div>
+
+<div class="quadro">
+  <section class="coluna" *ngFor="let col of colunas">
+    <header><span class="tag {{ col.status }}">{{ col.titulo }}</span><strong>{{ col.pedidos.length }}</strong></header>
+
+    <article class="cartao" *ngFor="let p of col.pedidos" [routerLink]="['../pedidos', p.id]">
+      <div class="linha">
+        <strong>#{{ p.id }}</strong>
+        <span class="muted pequeno">{{ p.cliente.nome }}</span>
+        <span class="espaco"></span>
+        <span class="tempo" [class.atrasado]="minutosDesde(p.createdAt) > 30">{{ minutosDesde(p.createdAt) }} min</span>
+      </div>
+      <ul>
+        <li *ngFor="let i of p.itens">
+          <b>{{ i.quantidade }}x</b> {{ i.pratoNome }}
+          <em *ngIf="i.observacoes">⚠ {{ i.observacoes }}</em>
+        </li>
+      </ul>
+      <p class="obs" *ngIf="p.observacoes">📝 {{ p.observacoes }}</p>
+      <div class="linha acoes">
+        <button class="btn btn-sm btn-laranja" *ngIf="podeAvancar(p)" [disabled]="processando" (click)="avancar(p, $event)">
+          {{ rotuloAvancar(p.status) }} →
+        </button>
+        <button class="btn btn-sm btn-fantasma" *ngIf="podeCancelar(p)" (click)="abrirCancelamento(p, $event)">Cancelar</button>
+      </div>
+    </article>
+
+    <p class="vazio pequeno" *ngIf="col.pedidos.length === 0">Nenhum pedido</p>
+  </section>
+</div>
+
+<!-- Modal de cancelamento (RF-018: motivo obrigatorio) -->
+<div class="modal-fundo" *ngIf="pedidoCancelando" (click)="pedidoCancelando = null">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Cancelar pedido #{{ pedidoCancelando.id }}</h2>
+    <div class="aviso amarelo" *ngIf="pedidoCancelando.status !== 'RECEBIDO'">
+      O estoque deste pedido já foi baixado e será <strong>estornado</strong> automaticamente.
+    </div>
+    <div class="campo">
+      <label>Motivo do cancelamento *</label>
+      <textarea [(ngModel)]="motivo" maxlength="500" rows="3" placeholder="Ex: cliente desistiu, ingrediente em falta..."></textarea>
+    </div>
+    <div class="rodape">
+      <button class="btn btn-fantasma" (click)="pedidoCancelando = null">Voltar</button>
+      <button class="btn btn-perigo" [disabled]="processando" (click)="confirmarCancelamento()">Cancelar pedido</button>
+    </div>
+  </div>
+</div>

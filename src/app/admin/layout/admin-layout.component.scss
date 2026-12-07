@@ -1,0 +1,30 @@
+.shell { display: flex; min-height: 100vh; }
+.lateral { width: 240px; flex-shrink: 0; background: var(--color-bg-card); border-right: 1px solid var(--color-border);
+  padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  .sub { color: var(--color-text-muted); font-size: 0.72rem; margin: 0 0 18px 4px; text-transform: uppercase; letter-spacing: 1px; }
+  nav { display: flex; flex-direction: column; gap: 2px; flex: 1;
+    a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--color-text-secondary);
+        font-size: 0.88rem; font-weight: 600; min-height: 40px;
+      &:hover { background: var(--color-bg-elevated); color: var(--color-text-primary); }
+      &.ativo { background: var(--color-primary-glow); color: var(--color-primary); }
+      .rot { flex: 1; } } }
+  .usuario { border-top: 1px solid var(--color-border); padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem;
+    strong { display: block; margin-bottom: 4px; } }
+}
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1px; padding-left: 4px; min-height: auto;
+  span { color: var(--color-primary); } }
+.principal { flex: 1; min-width: 0; }
+.conteudo { padding: 28px; max-width: 1400px; margin: 0 auto; }
+.barra-mobile { display: none; }
+.fundo-menu { display: none; }
+
+/* tablet e celular: menu vira gaveta (RNF09) */
+@media (max-width: 960px) {
+  .lateral { position: fixed; left: 0; top: 0; z-index: 900; transform: translateX(-100%); transition: transform 0.25s ease;
+    &.aberta { transform: none; box-shadow: 0 0 40px rgba(0,0,0,0.6); } }
+  .fundo-menu { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 800; }
+  .barra-mobile { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--color-border);
+                  position: sticky; top: 0; background: rgba(10,10,10,0.95); z-index: 700;
+    .logo { flex: 1; } }
+  .conteudo { padding: 18px 14px; }
+}

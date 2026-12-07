@@ -1,127 +1,97 @@
-import { Injectable, inject } from '@angular/core';
-import {
-  Auth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  user,
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  ActionCodeSettings,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
-} from '@angular/fire/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from '@angular/fire/firestore';
+import { Injectable, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { from, Observable, switchMap, of } from 'rxjs';
-import { User } from '../../models/user.model';
-import { FIRESTORE_SINGLETON } from './firestore-singleton';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthResponse, Perfil, Usuario } from '../models';
 
+const TOKEN_KEY = 'comanda.token';
+const USER_KEY = 'comanda.usuario';
+const EXP_KEY = 'comanda.expira';
+
+/**
+ * Autenticacao: guarda o JWT no localStorage e expoe o usuario logado.
+ * O interceptor (auth.interceptor.ts) le o token daqui para colocar no header.
+ */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private auth = inject(Auth);
-  private firestore = inject(FIRESTORE_SINGLETON);
-  private router = inject(Router);
+  private readonly api = `${environment.apiUrl}/auth`;
 
-  get currentUser$(): Observable<any> {
-    return user(this.auth);
+  /** Usuario logado (signal: a interface atualiza sozinha quando muda). */
+  readonly usuario = signal<Usuario | null>(this.lerUsuario());
+  readonly logado = computed(() => this.usuario() !== null);
+  readonly perfil = computed(() => this.usuario()?.perfil ?? null);
+  readonly isCliente = computed(() => this.perfil() === 'CLIENTE');
+  readonly isEquipe = computed(() => !!this.perfil() && this.perfil() !== 'CLIENTE');
+
+  constructor(private http: HttpClient, private router: Router) {}
+
+  login(email: string, senha: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.api}/login`, { email, senha }).pipe(tap(r => this.salvar(r)));
   }
 
-  register(name: string, email: string, phone: string, password: string): Observable<any> {
-    return from(createUserWithEmailAndPassword(this.auth, email, password)).pipe(
-      switchMap((credential) => {
-        const userData: User = {
-          id: credential.user.uid,
-          name,
-          email,
-          phone,
-          role: 'customer',
-          createdAt: serverTimestamp(),
-        };
-        return from(setDoc(doc(this.firestore, 'users', credential.user.uid), userData));
-      }),
-    );
+  register(dados: { nome: string; email: string; senha: string; telefone: string; endereco: string }): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(`${this.api}/register`, dados).pipe(tap(r => this.salvar(r)));
   }
 
-  login(email: string, password: string): Observable<any> {
-    return from(signInWithEmailAndPassword(this.auth, email, password));
+  me(): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.api}/me`).pipe(tap(u => this.atualizarUsuario(u)));
   }
 
-  logout(): void {
-    signOut(this.auth).then(() => this.router.navigate(['/auth/login']));
+  atualizarPerfil(dados: { nome: string; telefone?: string; endereco?: string }): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.api}/me`, dados).pipe(tap(u => this.atualizarUsuario(u)));
   }
 
-  getUserData(uid: string): Observable<User | null> {
-    return from(getDoc(doc(this.firestore, 'users', uid))).pipe(
-      switchMap(snap => {
-        if (!snap.exists()) return of(null);
-        const data = { id: snap.id, ...snap.data() } as User;
-        return of(data);
-      })
-    );
+  logout(redirecionar = true): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(EXP_KEY);
+    this.usuario.set(null);
+    if (redirecionar) this.router.navigate(['/']);
   }
 
-  isAdmin(): Observable<boolean> {
-    return this.currentUser$.pipe(
-      switchMap((u) => (u ? this.getUserData(u.uid) : of(null))),
-      switchMap((userData) => of(userData?.role === 'admin')),
-    );
-  }
-
-  isAdminOrOperador(): Observable<boolean> {
-    return this.currentUser$.pipe(
-      switchMap((u) => (u ? this.getUserData(u.uid) : of(null))),
-      switchMap((userData) => of(userData?.role === 'admin' || userData?.role === 'operador')),
-    );
-  }
-
-  sendVerificationEmail(): Promise<void> {
-    const firebaseUser = this.auth.currentUser;
-    if (!firebaseUser) return Promise.reject(new Error('Usuário não autenticado'));
-    const settings: ActionCodeSettings = {
-      url: `${window.location.origin}/auth/email-confirmado`,
-      handleCodeInApp: true,
-    };
-    return sendEmailVerification(firebaseUser, settings);
-  }
-
-  async reloadAndCheckVerified(): Promise<boolean> {
-    const firebaseUser = this.auth.currentUser;
-    if (!firebaseUser) return false;
-    await firebaseUser.reload();
-    return firebaseUser.emailVerified;
-  }
-
-  getCurrentEmail(): string | null {
-    return this.auth.currentUser?.email ?? null;
-  }
-
-  sendPasswordReset(email: string): Promise<void> {
-    return sendPasswordResetEmail(this.auth, email);
-  }
-
-  loginWithGoogle(): Promise<any> {
-    const provider = new GoogleAuthProvider();
-    const isMobile = /iPhone|iPad|Android|Mobi/i.test(navigator.userAgent);
-    if (isMobile) {
-      return signInWithRedirect(this.auth, provider);
+  /** Token valido (existe e nao expirou). */
+  get token(): string | null {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const expira = localStorage.getItem(EXP_KEY);
+    if (!token || !expira) return null;
+    if (new Date(expira).getTime() <= Date.now()) {
+      this.logout(false);
+      return null;
     }
-    return signInWithPopup(this.auth, provider);
+    return token;
   }
 
-  getGoogleRedirectResult(): Promise<any> {
-    return getRedirectResult(this.auth);
+  temPerfil(...perfis: Perfil[]): boolean {
+    const p = this.perfil();
+    return !!p && perfis.includes(p);
   }
 
-  saveGoogleUser(uid: string, name: string, email: string): Promise<void> {
-    return setDoc(doc(this.firestore, 'users', uid), {
-      id: uid, name, email, phone: '', role: 'customer', createdAt: serverTimestamp(),
-    }, { merge: true });
+  /** Rota inicial de cada perfil apos o login. */
+  rotaInicial(): string {
+    switch (this.perfil()) {
+      case 'CLIENTE': return '/cardapio';
+      case 'COZINHEIRO': return '/admin/cozinha';
+      case null: return '/';
+      default: return '/admin/dashboard';
+    }
   }
 
-  signOutSilently(): Promise<void> {
-    return signOut(this.auth);
+  private salvar(r: AuthResponse): void {
+    localStorage.setItem(TOKEN_KEY, r.token);
+    localStorage.setItem(EXP_KEY, r.expiraEm);
+    this.atualizarUsuario(r.usuario);
+  }
+
+  private atualizarUsuario(u: Usuario): void {
+    localStorage.setItem(USER_KEY, JSON.stringify(u));
+    this.usuario.set(u);
+  }
+
+  private lerUsuario(): Usuario | null {
+    const json = localStorage.getItem(USER_KEY);
+    const expira = localStorage.getItem(EXP_KEY);
+    if (!json || !expira || new Date(expira).getTime() <= Date.now()) return null;
+    try { return JSON.parse(json) as Usuario; } catch { return null; }
   }
 }

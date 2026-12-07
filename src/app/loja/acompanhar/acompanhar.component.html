@@ -1,0 +1,72 @@
+<section class="pagina page-enter">
+  <a routerLink="/meus-pedidos" class="voltar">← Meus pedidos</a>
+
+  <div class="aviso vermelho" *ngIf="erro">{{ erro }}</div>
+  <div class="loading-container" *ngIf="!pedido && !erro"><div class="spinner"></div></div>
+
+  <ng-container *ngIf="pedido">
+    <div class="confirmado" *ngIf="novo && pedido.status !== 'CANCELADO'">
+      <div class="check">✓</div>
+      <h1 class="titulo">Pedido confirmado!</h1>
+      <p class="muted">Recebemos seu pedido #{{ pedido.id }}. Acompanhe o preparo abaixo.</p>
+    </div>
+    <h1 class="titulo" *ngIf="!novo || pedido.status === 'CANCELADO'">Pedido #{{ pedido.id }}</h1>
+
+    <!-- Linha do tempo (RF-007) -->
+    <div class="painel">
+      <div class="aviso vermelho" *ngIf="pedido.status === 'CANCELADO'">
+        <strong>Pedido cancelado.</strong> Motivo: {{ pedido.motivoCancelamento }}
+      </div>
+      <div class="aviso info" *ngIf="pedido.status === 'FINALIZADO'">Pedido entregue. Bom apetite! 🍔</div>
+
+      <ol class="timeline" [class.cancelado]="pedido.status === 'CANCELADO'">
+        <li *ngFor="let etapa of etapas; let i = index"
+            [class.feita]="i < indiceAtual()" [class.atual]="i === indiceAtual()">
+          <span class="bolinha">{{ i < indiceAtual() ? '✓' : i + 1 }}</span>
+          <span class="nome">{{ etapa | statusPedido }}</span>
+          <small *ngIf="horario(etapa) as h">{{ h.data | date: 'HH:mm' }}</small>
+        </li>
+      </ol>
+      <p class="muted pequeno text-center" *ngIf="!['FINALIZADO','CANCELADO'].includes(pedido.status)">
+        Atualizando automaticamente...
+      </p>
+    </div>
+
+    <div class="layout-2col">
+      <div class="painel">
+        <h2>Itens</h2>
+        <div class="linha item" *ngFor="let i of pedido.itens">
+          <img [src]="i.fotoUrl" [alt]="i.pratoNome">
+          <div>
+            <strong>{{ i.quantidade }}x {{ i.pratoNome }}</strong>
+            <p class="muted pequeno" *ngIf="i.observacoes">“{{ i.observacoes }}”</p>
+          </div>
+          <span class="espaco"></span>
+          <span>{{ i.subtotal | currency }}</span>
+        </div>
+      </div>
+      <aside class="painel resumo">
+        <h2>Resumo</h2>
+        <div class="linha-resumo"><span>Data</span><span>{{ pedido.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span></div>
+        <div class="linha-resumo"><span>Pagamento</span><span>{{ pedido.formaPagamento }} · {{ pedido.pago ? 'pago' : 'na entrega' }}</span></div>
+        <div class="linha-resumo"><span>Entrega em</span></div>
+        <p class="pequeno">{{ pedido.enderecoEntrega }}</p>
+        <div class="total"><span>Total</span><span class="preco">{{ pedido.valorTotal | currency }}</span></div>
+
+        <ng-container *ngIf="podeCancelar()">
+          <button class="btn btn-perigo btn-bloco mt" *ngIf="!cancelando" (click)="cancelando = true">Cancelar pedido</button>
+          <div *ngIf="cancelando" class="mt">
+            <div class="campo">
+              <label>Motivo do cancelamento</label>
+              <input [(ngModel)]="motivo" maxlength="500" placeholder="Ex: pedi errado">
+            </div>
+            <div class="linha">
+              <button class="btn btn-perigo" (click)="cancelar()">Confirmar cancelamento</button>
+              <button class="btn btn-fantasma" (click)="cancelando = false">Voltar</button>
+            </div>
+          </div>
+        </ng-container>
+      </aside>
+    </div>
+  </ng-container>
+</section>

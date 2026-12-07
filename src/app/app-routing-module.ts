@@ -1,46 +1,26 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 const routes: Routes = [
-  {
-    path: '',
-    loadChildren: () => import('./landing/landing.module').then(m => m.LandingModule),
-    pathMatch: 'full'
-  },
-  {
-    path: 'auth',
-    loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule)
-  },
-  {
-    path: 'home',
-    loadChildren: () => import('./customer/customer.module').then(m => m.CustomerModule),
-    canActivate: [authGuard]
-  },
-  // Painel operacional — /painel/pedidos (admin ou operador)
-  {
-    path: 'painel',
-    loadChildren: () => import('./painel/painel.module').then(m => m.PainelModule)
-  },
-  // Sistema de entregadores/motoboys
-  {
-    path: 'entregador',
-    loadChildren: () => import('./delivery/delivery.module').then(m => m.DeliveryModule)
-  },
-  // Fluxo de pedido — rotas raiz: /cardapio, /produto/:id, /carrinho, /acompanhar/:id, etc.
-  {
-    path: '',
-    loadChildren: () => import('./pedido/pedido.module').then(m => m.PedidoModule)
-  },
+  // Pagina inicial (vitrine da marca)
+  { path: '', pathMatch: 'full', loadChildren: () => import('./landing/landing.module').then(m => m.LandingModule) },
+  // Login e cadastro
+  { path: 'auth', loadChildren: () => import('./auth/auth.module').then(m => m.AuthModule) },
+  // Painel administrativo: ADMIN, GERENTE e COZINHEIRO (cliente nao entra - RF-043)
   {
     path: 'admin',
-    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule)
+    canActivate: [roleGuard],
+    data: { perfis: ['ADMIN', 'GERENTE', 'COZINHEIRO'] },
+    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
   },
-  { path: '**', redirectTo: '/' }
+  // Loja do cliente: /cardapio, /carrinho, /checkout, /meus-pedidos...
+  { path: '', loadChildren: () => import('./loja/loja.module').then(m => m.LojaModule) },
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'top' })],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
 export class AppRoutingModule {}

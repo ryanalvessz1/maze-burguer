@@ -1,19 +1,5 @@
 <div class="landing">
 
-  <!-- ══ BANNERS DE AVISOS ATIVOS ══ -->
-  <ng-container *ngIf="activeNotices$ | async as notices">
-    <div *ngFor="let notice of notices" class="notice-banner" [class]="'nb-' + notice.type">
-      <span class="nb-icon">
-        <svg *ngIf="notice.type === 'info'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <svg *ngIf="notice.type === 'success'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <svg *ngIf="notice.type === 'warning'" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      </span>
-      <div class="nb-text">
-        <strong>{{ notice.title }}</strong>
-        <span>{{ notice.message }}</span>
-      </div>
-    </div>
-  </ng-container>
 
   <!-- ═══════════════════════════════════════════
        SEÇÃO 1 — HERO
@@ -24,7 +10,7 @@
     <div class="hero-bg"></div>
 
     <!-- Botão Painel Administrativo -->
-    <button class="admin-btn" (click)="goToPainel()">Painel Administrativo</button>
+    <button class="admin-btn" (click)="goToPainel()">Área da Equipe</button>
 
     <!-- Conteúdo hero -->
     <div class="hero-content">
@@ -223,90 +209,6 @@
     </div>
   </section>
 
-  <!-- ═══════════════════════════════════════════
-       SEÇÃO 7 — ÁREA DO ENTREGADOR
-  ═══════════════════════════════════════════ -->
-  <section class="delivery-section">
-    <div class="delivery-card">
-
-      <div class="delivery-left">
-        <div class="delivery-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="18.5" cy="17.5" r="2.5"/>
-            <circle cx="7.5" cy="17.5" r="2.5"/>
-            <path d="M5 17.5h-3v-11l5-5h9l4 5v11h-1.5"/>
-            <path d="M10 17.5h5"/>
-          </svg>
-          ÁREA DO ENTREGADOR
-        </div>
-
-        <h2 class="animate" style="--delay:0ms">
-          Seja um Parceiro Maze Burger
-        </h2>
-        <p class="animate" style="--delay:100ms">
-          Junte-se à nossa rede de entregadores parceiros. Rotas otimizadas, bons ganhos e horário flexível para trabalhar no seu ritmo.
-        </p>
-
-        <div class="delivery-perks animate" style="--delay:200ms">
-          <div class="dp-card">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-            </svg>
-            <span>Rotas Otimizadas</span>
-          </div>
-          <div class="dp-card">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-            <span>Bons Ganhos</span>
-          </div>
-          <div class="dp-card">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-            </svg>
-            <span>Horário Flexível</span>
-          </div>
-        </div>
-
-        <button class="btn-delivery animate" style="--delay:300ms" routerLink="/entregador">
-          Acessar Sistema de Entregas →
-        </button>
-      </div>
-
-      <div class="delivery-right animate" style="--delay:150ms">
-        <div class="delivery-stat">
-          <div class="ds-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="18.5" cy="17.5" r="2.5"/><circle cx="7.5" cy="17.5" r="2.5"/>
-              <path d="M5 17.5h-3v-11l5-5h9l4 5v11h-1.5"/><path d="M10 17.5h5"/>
-            </svg>
-          </div>
-          <span class="ds-number">15+</span>
-          <span class="ds-label">Entregadores Ativos</span>
-        </div>
-        <div class="delivery-stat">
-          <div class="ds-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="12" y1="1" x2="12" y2="23"/>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-          </div>
-          <span class="ds-number">R$2.5k</span>
-          <span class="ds-label">Ganho Médio Mensal</span>
-        </div>
-        <div class="delivery-stat">
-          <div class="ds-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-            </svg>
-          </div>
-          <span class="ds-number">500+</span>
-          <span class="ds-label">Entregas Este Mês</span>
-        </div>
-      </div>
-
-    </div>
-  </section>
 
   <!-- ═══════════════════════════════════════════
        SEÇÃO 8 — CTA FINAL

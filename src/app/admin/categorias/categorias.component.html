@@ -1,0 +1,40 @@
+<div class="cabecalho-pagina">
+  <div><h1>Categorias</h1><p>Organização do cardápio</p></div>
+  <button class="btn btn-laranja" (click)="abrir()">+ Nova categoria</button>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th class="num">Ordem</th><th>Nome</th><th>Descrição</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let c of pagina?.content">
+        <td class="num">{{ c.ordem }}</td>
+        <td class="fw-600">{{ c.nome }}</td>
+        <td class="muted">{{ c.descricao }}</td>
+        <td><span class="tag {{ c.status }}">{{ c.status }}</span></td>
+        <td><div class="acoes">
+          <button class="btn btn-sm" (click)="abrir(c)">Editar</button>
+          <button class="btn btn-sm btn-perigo" *ngIf="c.status === 'ATIVO'" (click)="desativar(c)">Desativar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>
+
+<div class="modal-fundo" *ngIf="modalAberto" (click)="modalAberto = false">
+  <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
+    <h2>{{ editando ? 'Editar' : 'Nova' }} categoria</h2>
+    <div class="campo"><label>Nome *</label><input formControlName="nome"></div>
+    <div class="campo"><label>Descrição</label><input formControlName="descricao"></div>
+    <div class="form-grid">
+      <div class="campo"><label>Ordem no cardápio</label><input type="number" min="0" formControlName="ordem"></div>
+      <div class="campo"><label>Status</label>
+        <select formControlName="status"><option value="ATIVO">Ativa</option><option value="INATIVO">Inativa</option></select></div>
+    </div>
+    <div class="rodape">
+      <button type="button" class="btn btn-fantasma" (click)="modalAberto = false">Cancelar</button>
+      <button type="submit" class="btn btn-laranja">Salvar</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,46 @@
+<section class="pagina page-enter">
+  <h1 class="titulo">Seu carrinho</h1>
+  <p class="subtitulo">Confira os itens antes de finalizar.</p>
+
+  <div class="painel vazio" *ngIf="cart.itens().length === 0">
+    <p>Seu carrinho está vazio.</p>
+    <a routerLink="/cardapio" class="btn btn-laranja mt">Ver cardápio</a>
+  </div>
+
+  <div class="layout-2col" *ngIf="cart.itens().length > 0">
+    <div>
+      <div class="painel item" *ngFor="let item of cart.itens(); let i = index">
+        <img [src]="item.fotoUrl" [alt]="item.nome">
+        <div class="item-info">
+          <div class="linha">
+            <strong>{{ item.nome }}</strong>
+            <span class="espaco"></span>
+            <button class="btn btn-sm btn-fantasma" (click)="cart.remover(i)">Remover</button>
+          </div>
+          <span class="muted pequeno">{{ item.precoUnitario | currency }} cada</span>
+          <input class="obs" [ngModel]="item.observacoes" (ngModelChange)="cart.alterarObservacao(i, $event)"
+                 maxlength="255" placeholder="Observações (ex: sem cebola)">
+          <div class="linha">
+            <div class="stepper">
+              <button class="icon-btn" (click)="cart.alterarQuantidade(i, item.quantidade - 1)" aria-label="Diminuir">−</button>
+              <span>{{ item.quantidade }}</span>
+              <button class="icon-btn" (click)="cart.alterarQuantidade(i, item.quantidade + 1)" aria-label="Aumentar">+</button>
+            </div>
+            <span class="espaco"></span>
+            <span class="preco">{{ item.precoUnitario * item.quantidade | currency }}</span>
+          </div>
+        </div>
+      </div>
+      <a routerLink="/cardapio" class="btn btn-fantasma">+ Adicionar mais itens</a>
+    </div>
+
+    <aside class="painel resumo">
+      <h2>Resumo</h2>
+      <div class="linha-resumo"><span>Itens</span><span>{{ cart.quantidadeTotal() }}</span></div>
+      <div class="linha-resumo"><span>Entrega</span><span>Grátis</span></div>
+      <div class="total"><span>Total</span><span class="preco">{{ cart.total() | currency }}</span></div>
+      <button class="btn btn-laranja btn-bloco mt" (click)="finalizar()">Finalizar pedido</button>
+      <button class="btn btn-fantasma btn-bloco mt" (click)="cart.limpar()">Esvaziar carrinho</button>
+    </aside>
+  </div>
+</section>

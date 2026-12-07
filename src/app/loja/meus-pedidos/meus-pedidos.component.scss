@@ -1,0 +1,3 @@
+.pedido { display: block; margin-bottom: 12px; min-height: auto;
+  &:hover { border-color: var(--color-border-orange); }
+  .itens { font-size: 0.88rem; margin-top: 6px; } }

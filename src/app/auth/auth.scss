@@ -1,0 +1,19 @@
+.auth-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+  background: radial-gradient(circle at top, rgba(255,96,0,0.12), transparent 55%), var(--color-bg-base);
+}
+.auth-card {
+  width: 100%; max-width: 440px; background: var(--color-bg-card); border: 1px solid var(--color-border);
+  border-radius: 20px; padding: 32px 28px;
+}
+.marca { text-align: center; margin-bottom: 24px;
+  a { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; color: var(--color-primary); }
+  p { color: var(--color-text-secondary); font-size: 0.88rem; }
+}
+.rodape-auth { text-align: center; margin-top: 18px; font-size: 0.85rem; color: var(--color-text-secondary);
+  a { color: var(--color-primary); font-weight: 600; } }
+.contas-demo {
+  margin-top: 20px; padding: 12px; border-radius: 10px; background: var(--color-bg-elevated); font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  button { background: none; color: var(--color-primary); font-size: 0.75rem; min-height: auto; padding: 2px 4px; text-decoration: underline; }
+}

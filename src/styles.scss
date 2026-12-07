@@ -207,3 +207,153 @@ button:active, .btn:active {
 .status-dot.active  { background: #22c55e; }
 .status-dot.offline,
 .status-dot.inactive { background: #666; }
+
+/* =====================================================================
+   COMANDA DIGITAL - componentes de interface reutilizaveis
+   ===================================================================== */
+
+/* ---------- botoes ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+  background: var(--color-bg-elevated); color: var(--color-text-primary); border: 1px solid var(--color-border);
+  white-space: nowrap;
+  &:hover:not(:disabled) { border-color: var(--color-primary); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &.btn-laranja { background: var(--color-primary); border-color: var(--color-primary); color: #fff;
+    &:hover:not(:disabled) { background: var(--color-primary-dark); } }
+  &.btn-perigo { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: #f87171;
+    &:hover:not(:disabled) { background: #ef4444; color: #fff; } }
+  &.btn-verde { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.4); color: #4ade80;
+    &:hover:not(:disabled) { background: #16a34a; color: #fff; } }
+  &.btn-fantasma { background: transparent; border-color: transparent; color: var(--color-text-secondary);
+    &:hover:not(:disabled) { color: var(--color-text-primary); border-color: var(--color-border); } }
+  &.btn-sm { padding: 6px 12px; font-size: 0.8rem; min-height: 32px; border-radius: 8px; }
+  &.btn-bloco { width: 100%; }
+}
+.icon-btn {
+  width: 34px; height: 34px; min-height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-bg-elevated); border: 1px solid var(--color-border); color: var(--color-text-primary); font-weight: 700;
+  &:hover { border-color: var(--color-primary); color: var(--color-primary); }
+}
+
+/* ---------- formularios ---------- */
+.campo {
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; min-width: 0;
+  > label { font-size: 0.8rem; color: var(--color-text-secondary); font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: 10px;
+    padding: 10px 12px; color: var(--color-text-primary); font-size: 0.9rem;
+    &:focus { border-color: var(--color-primary); }
+    &.invalido, &.ng-invalid.ng-touched { border-color: #ef4444; }
+    &:disabled { opacity: 0.6; }
+  }
+  select option { background: #1A1A1A; }
+  textarea { resize: vertical; min-height: 80px; }
+  .erro { color: #f87171; font-size: 0.75rem; }
+  .dica { color: var(--color-text-muted); font-size: 0.75rem; }
+}
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 16px; }
+.filtros {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px;
+  .campo { margin-bottom: 0; min-width: 150px; flex: 1 1 150px; max-width: 260px; }
+}
+
+/* ---------- paineis e tabelas ---------- */
+.painel {
+  background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; margin-bottom: 20px;
+  > h2, .painel-titulo { font-size: 1rem; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+}
+.cabecalho-pagina {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px;
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.1rem; letter-spacing: 1px; line-height: 1; }
+  p { color: var(--color-text-secondary); font-size: 0.85rem; margin-top: 4px; }
+  .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+}
+.tabela-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 12px; }
+.tabela {
+  width: 100%; border-collapse: collapse; font-size: 0.85rem;
+  th { text-align: left; padding: 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px;
+       color: var(--color-text-secondary); background: var(--color-bg-elevated); white-space: nowrap; }
+  td { padding: 12px; border-top: 1px solid var(--color-border); vertical-align: middle; }
+  tr.clicavel { cursor: pointer; &:hover td { background: rgba(255,96,0,0.04); } }
+  .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .acoes { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  tfoot td { font-weight: 700; background: var(--color-bg-elevated); }
+}
+.vazio { text-align: center; padding: 40px 16px; color: var(--color-text-secondary); font-size: 0.9rem; }
+
+/* ---------- etiquetas (status) ---------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: rgba(255,255,255,0.08); color: #ddd;
+  &.verde, &.ATIVO, &.FINALIZADO, &.RECEBIDO_COMPRA, &.ENTRADA { background: rgba(34,197,94,0.15); color: #4ade80; }
+  &.amarelo, &.PAUSADO, &.EM_PREPARO, &.ENVIADO { background: rgba(234,179,8,0.15); color: #facc15; }
+  &.vermelho, &.INATIVO, &.CANCELADO, &.SAIDA { background: rgba(239,68,68,0.15); color: #f87171; }
+  &.RECEBIDO, &.RASCUNHO { background: rgba(255,96,0,0.15); color: var(--color-primary); }
+  &.CONFIRMADO, &.ESTORNO { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  &.PRONTO { background: rgba(168,85,247,0.15); color: #c084fc; }
+  &.SAIU_ENTREGA { background: rgba(20,184,166,0.15); color: #2dd4bf; }
+}
+.badge-contador {
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #fff;
+  font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------- cards de KPI ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 14px; padding: 16px;
+  span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-secondary); }
+  strong { display: block; font-size: 1.6rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  small { color: var(--color-text-muted); font-size: 0.75rem; }
+  &.destaque { border-color: var(--color-border-orange); strong { color: var(--color-primary); } }
+  &.alerta { border-color: rgba(239,68,68,0.4); strong { color: #f87171; } }
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.grafico { position: relative; height: 280px; }
+
+/* ---------- modal ---------- */
+.modal-fundo {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000;
+  display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto;
+}
+.modal {
+  background: var(--color-bg-card); border: 1px solid var(--color-border); border-radius: 18px; width: 100%; max-width: 560px;
+  padding: 24px; animation: fadeSlideIn 0.2s ease;
+  &.largo { max-width: 860px; }
+  h2 { font-size: 1.2rem; margin-bottom: 18px; }
+  .rodape { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+}
+
+/* ---------- paginacao e abas ---------- */
+.paginacao {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap;
+  font-size: 0.82rem; color: var(--color-text-secondary);
+  .botoes { display: flex; gap: 6px; }
+}
+.abas {
+  display: flex; gap: 4px; border-bottom: 1px solid var(--color-border); margin-bottom: 18px; overflow-x: auto;
+  button { background: none; color: var(--color-text-secondary); padding: 10px 16px; font-weight: 600; font-size: 0.88rem;
+           border-bottom: 2px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+    &.ativa { color: var(--color-primary); border-bottom-color: var(--color-primary); } }
+}
+
+/* ---------- alertas em linha ---------- */
+.aviso {
+  padding: 12px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; border: 1px solid;
+  &.vermelho { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+  &.amarelo  { background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.35); color: #fde047; }
+  &.info     { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.35); color: #93c5fd; }
+  ul { margin: 6px 0 0 18px; }
+}
+.foodcost { font-weight: 800; font-variant-numeric: tabular-nums;
+  &.VERDE { color: #4ade80; } &.AMARELO { color: #facc15; } &.VERMELHO { color: #f87171; } }
+.muted { color: var(--color-text-secondary); }
+.pequeno { font-size: 0.78rem; }
+.mt { margin-top: 16px; }
+.linha { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.espaco { flex: 1; }
+.historico { list-style: none; display: flex; flex-direction: column; gap: 10px;
+  li { display: grid; grid-template-columns: 130px 1fr auto; gap: 10px; align-items: center; font-size: 0.85rem;
+       padding-left: 12px; border-left: 2px solid var(--color-border-orange); } }

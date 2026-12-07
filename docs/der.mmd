@@ -1,0 +1,166 @@
+erDiagram
+    USUARIO ||--o{ PEDIDO : "faz (cliente)"
+    USUARIO ||--o{ PEDIDO_COMPRA : cria
+    USUARIO |o--o{ PEDIDO_STATUS_HISTORICO : altera
+    USUARIO |o--o{ ESTOQUE_MOVIMENTACAO : registra
+    CATEGORIA ||--o{ PRATO : agrupa
+    PRATO ||--o| FICHA_TECNICA : possui
+    FICHA_TECNICA ||--|{ FICHA_TECNICA_ITEM : contem
+    INGREDIENTE ||--o{ FICHA_TECNICA_ITEM : "usado em"
+    FORNECEDOR ||--o{ FORNECEDOR_PRODUTO : vende
+    INGREDIENTE ||--o{ FORNECEDOR_PRODUTO : "ofertado em"
+    FORNECEDOR ||--o{ PRECO_HISTORICO : registra
+    INGREDIENTE ||--o{ PRECO_HISTORICO : "tem"
+    FORNECEDOR ||--o{ PEDIDO_COMPRA : recebe
+    PEDIDO_COMPRA ||--|{ PEDIDO_COMPRA_ITEM : contem
+    INGREDIENTE ||--o{ PEDIDO_COMPRA_ITEM : "comprado em"
+    PEDIDO ||--|{ PEDIDO_ITEM : contem
+    PRATO ||--o{ PEDIDO_ITEM : "vendido em"
+    PEDIDO ||--|{ PEDIDO_STATUS_HISTORICO : "historico"
+    INGREDIENTE ||--o{ ESTOQUE_MOVIMENTACAO : movimenta
+    PEDIDO |o--o{ ESTOQUE_MOVIMENTACAO : "baixa/estorno"
+    PEDIDO_COMPRA |o--o{ ESTOQUE_MOVIMENTACAO : "entrada"
+
+    USUARIO {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar senha_hash "BCrypt"
+        varchar perfil "ADMIN|GERENTE|COZINHEIRO|CLIENTE"
+        varchar telefone
+        varchar endereco
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+    CATEGORIA {
+        bigint id PK
+        varchar nome UK
+        varchar descricao
+        int ordem
+        varchar status
+        timestamp created_at
+    }
+    PRATO {
+        bigint id PK
+        bigint categoria_id FK
+        varchar nome
+        text descricao
+        varchar foto_url
+        decimal preco_venda
+        int tempo_preparo_min
+        varchar status "ATIVO|INATIVO|PAUSADO"
+        timestamp created_at
+    }
+    INGREDIENTE {
+        bigint id PK
+        varchar nome
+        varchar sku UK
+        varchar unidade_padrao "G|KG|ML|L|UN"
+        decimal estoque_minimo
+        decimal custo_unitario
+        varchar status
+        timestamp created_at
+    }
+    FICHA_TECNICA {
+        bigint id PK
+        bigint prato_id FK,UK
+        int rendimento
+        text modo_preparo
+        timestamp created_at
+    }
+    FICHA_TECNICA_ITEM {
+        bigint id PK
+        bigint ficha_tecnica_id FK
+        bigint ingrediente_id FK
+        decimal quantidade
+        varchar unidade
+        decimal fator_correcao ">= 1.0"
+    }
+    FORNECEDOR {
+        bigint id PK
+        varchar razao_social
+        varchar cnpj UK
+        varchar telefone
+        varchar email
+        varchar categorias
+        varchar status
+        timestamp created_at
+    }
+    FORNECEDOR_PRODUTO {
+        bigint id PK
+        bigint fornecedor_id FK
+        bigint ingrediente_id FK
+        decimal preco
+        varchar unidade_venda
+        varchar status
+    }
+    PRECO_HISTORICO {
+        bigint id PK
+        bigint fornecedor_id FK
+        bigint ingrediente_id FK
+        decimal preco
+        timestamp created_at
+    }
+    PEDIDO_COMPRA {
+        bigint id PK
+        bigint fornecedor_id FK
+        bigint usuario_id FK
+        varchar status "RASCUNHO|ENVIADO|RECEBIDO|CANCELADO"
+        decimal valor_total
+        varchar observacoes
+        timestamp created_at
+        timestamp recebido_at
+    }
+    PEDIDO_COMPRA_ITEM {
+        bigint id PK
+        bigint pedido_compra_id FK
+        bigint ingrediente_id FK
+        decimal quantidade
+        decimal preco_unitario
+        decimal subtotal
+    }
+    PEDIDO {
+        bigint id PK
+        bigint cliente_id FK
+        varchar status "RECEBIDO..FINALIZADO|CANCELADO"
+        varchar canal "SITE|TELEFONE|APP"
+        decimal valor_total
+        varchar forma_pagamento
+        boolean pago
+        varchar endereco_entrega
+        varchar observacoes
+        varchar motivo_cancelamento
+        timestamp created_at
+        timestamp updated_at
+    }
+    PEDIDO_ITEM {
+        bigint id PK
+        bigint pedido_id FK
+        bigint prato_id FK
+        int quantidade
+        decimal preco_unitario
+        varchar observacoes
+    }
+    PEDIDO_STATUS_HISTORICO {
+        bigint id PK
+        bigint pedido_id FK
+        bigint usuario_id FK
+        varchar status
+        timestamp created_at
+    }
+    ESTOQUE_MOVIMENTACAO {
+        bigint id PK
+        bigint ingrediente_id FK
+        bigint pedido_id FK
+        bigint pedido_compra_id FK
+        bigint usuario_id FK
+        varchar tipo "ENTRADA|SAIDA|ESTORNO"
+        varchar motivo
+        decimal quantidade
+        varchar lote
+        date validade
+        decimal custo_unitario
+        varchar observacao
+        timestamp created_at
+    }

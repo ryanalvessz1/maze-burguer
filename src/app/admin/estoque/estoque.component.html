@@ -1,0 +1,144 @@
+<div class="cabecalho-pagina">
+  <div><h1>Estoque</h1><p>Saldo = entradas − saídas, calculado a partir das movimentações</p></div>
+  <div class="acoes">
+    <button class="btn" (click)="abrir(undefined, 'ENTRADA')">+ Entrada (ajuste)</button>
+    <button class="btn btn-laranja" (click)="abrir(undefined, 'SAIDA')">− Registrar perda</button>
+  </div>
+</div>
+
+<div class="abas">
+  <button [class.ativa]="aba === 'saldo'" (click)="aba = 'saldo'">Saldo atual</button>
+  <button [class.ativa]="aba === 'alertas'" (click)="aba = 'alertas'">Alertas
+    <span class="badge-contador" *ngIf="alertas?.page?.totalElements">{{ alertas?.page?.totalElements }}</span></button>
+  <button [class.ativa]="aba === 'movimentacoes'" (click)="aba = 'movimentacoes'">Movimentações</button>
+</div>
+
+<!-- ============ SALDO (RF-031) ============ -->
+<ng-container *ngIf="aba === 'saldo'">
+  <div class="filtros">
+    <div class="campo"><label>Buscar</label><input [(ngModel)]="busca" (keyup.enter)="carregarSaldo(0)" placeholder="Ingrediente"></div>
+    <button class="btn" (click)="carregarSaldo(0)">Buscar</button>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Ingrediente</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Custo unit.</th><th class="num">Valor em estoque</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let s of saldos?.content">
+          <td><strong>{{ s.nome }}</strong> <span class="muted pequeno">{{ s.sku }}</span>
+              <span class="tag vermelho" *ngIf="s.abaixoMinimo" style="margin-left: 6px">abaixo do mínimo</span></td>
+          <td class="num fw-700" [class.text-error]="s.abaixoMinimo">{{ s.saldo | number: '1.0-3' }} {{ s.unidade }}</td>
+          <td class="num muted">{{ s.estoqueMinimo | number: '1.0-3' }} {{ s.unidade }}</td>
+          <td class="num">{{ s.custoUnitario | currency: 'BRL':'symbol':'1.2-4' }}</td>
+          <td class="num">{{ s.valorEmEstoque | currency }}</td>
+          <td><div class="acoes">
+            <button class="btn btn-sm" (click)="verMovimentacoes(s.ingredienteId)">Histórico</button>
+            <button class="btn btn-sm" (click)="abrir(s.ingredienteId, 'SAIDA')">Perda</button>
+          </div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginacao [pagina]="saldos" (mudar)="carregarSaldo($event)"></app-paginacao>
+</ng-container>
+
+<!-- ============ ALERTAS (RF-032) ============ -->
+<ng-container *ngIf="aba === 'alertas'">
+  <div class="aviso amarelo" *ngIf="alertas?.content?.length">Ingredientes abaixo do estoque mínimo: faça um pedido de compra.</div>
+  <div class="tabela-wrap" *ngIf="alertas?.content?.length">
+    <table class="tabela">
+      <thead><tr><th>Ingrediente</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Falta para o mínimo</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let a of alertas?.content">
+          <td class="fw-600">{{ a.nome }}</td>
+          <td class="num text-error fw-700">{{ a.saldo | number: '1.0-3' }} {{ a.unidade }}</td>
+          <td class="num">{{ a.estoqueMinimo | number: '1.0-3' }} {{ a.unidade }}</td>
+          <td class="num">{{ a.estoqueMinimo - a.saldo | number: '1.0-3' }} {{ a.unidade }}</td>
+          <td><div class="acoes">
+            <a class="btn btn-sm" [routerLink]="['../cotacao']" [queryParams]="{ ingrediente: a.ingredienteId }">Ver cotação</a>
+            <a class="btn btn-sm btn-laranja" [routerLink]="['../compras/nova']" [queryParams]="{ ingrediente: a.ingredienteId }">Comprar</a>
+          </div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="vazio painel" *ngIf="alertas && !alertas.content.length">Nenhum ingrediente abaixo do mínimo. 👌</p>
+  <app-paginacao [pagina]="alertas" (mudar)="carregarAlertas($event)"></app-paginacao>
+</ng-container>
+
+<!-- ============ MOVIMENTACOES (RF-033) ============ -->
+<ng-container *ngIf="aba === 'movimentacoes'">
+  <div class="filtros">
+    <div class="campo"><label>Ingrediente</label>
+      <select [(ngModel)]="filtroMov.ingredienteId" (change)="filtrarMovs()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let i of ingredientes" [ngValue]="i.id">{{ i.nome }}</option>
+      </select></div>
+    <div class="campo"><label>Tipo</label>
+      <select [(ngModel)]="filtroMov.tipo" (change)="filtrarMovs()">
+        <option [ngValue]="null">Todos</option><option value="ENTRADA">Entrada</option>
+        <option value="SAIDA">Saída</option><option value="ESTORNO">Estorno</option>
+      </select></div>
+    <div class="campo"><label>Motivo</label>
+      <select [(ngModel)]="filtroMov.motivo" (change)="filtrarMovs()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let m of todosMotivos" [ngValue]="m">{{ m }}</option>
+      </select></div>
+  </div>
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Data</th><th>Ingrediente</th><th>Tipo</th><th>Motivo</th><th class="num">Quantidade</th><th>Lote / validade</th><th>Referência</th><th>Usuário</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let m of movs?.content">
+          <td class="pequeno">{{ m.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+          <td>{{ m.ingredienteNome }}</td>
+          <td><span class="tag {{ m.tipo }}">{{ m.tipo }}</span></td>
+          <td class="pequeno">{{ m.motivo }}</td>
+          <td class="num fw-600">{{ m.tipo === 'SAIDA' ? '−' : '+' }}{{ m.quantidade | number: '1.0-3' }} {{ m.unidade }}</td>
+          <td class="pequeno muted">{{ m.lote }} <span *ngIf="m.validade">· val. {{ m.validade | date: 'dd/MM/yy' }}</span></td>
+          <td class="pequeno">
+            <a *ngIf="m.pedidoId" [routerLink]="['../pedidos', m.pedidoId]" class="text-primary">Pedido #{{ m.pedidoId }}</a>
+            <a *ngIf="m.pedidoCompraId" [routerLink]="['../compras', m.pedidoCompraId]" class="text-primary">Compra #{{ m.pedidoCompraId }}</a>
+            <span *ngIf="!m.pedidoId && !m.pedidoCompraId" class="muted">{{ m.observacao }}</span>
+          </td>
+          <td class="pequeno muted">{{ m.usuarioNome }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <app-paginacao [pagina]="movs" (mudar)="paginaMovs($event)"></app-paginacao>
+</ng-container>
+
+<!-- ============ Modal: entrada manual / perda (RF-028 / RF-030) ============ -->
+<div class="modal-fundo" *ngIf="modalAberto" (click)="modalAberto = false">
+  <form class="modal" [formGroup]="form" (ngSubmit)="registrar()" (click)="$event.stopPropagation()">
+    <h2>{{ form.value.tipo === 'ENTRADA' ? 'Entrada manual (ajuste)' : 'Registrar perda' }}</h2>
+    <div class="form-grid">
+      <div class="campo"><label>Tipo</label>
+        <select formControlName="tipo"><option value="SAIDA">Saída (perda)</option><option value="ENTRADA">Entrada (ajuste)</option></select></div>
+      <div class="campo"><label>Motivo *</label>
+        <select formControlName="motivo">
+          <ng-container *ngIf="form.value.tipo === 'SAIDA'"><option *ngFor="let m of motivosPerda" [value]="m">{{ m }}</option></ng-container>
+          <option *ngIf="form.value.tipo === 'ENTRADA'" value="AJUSTE">AJUSTE</option>
+        </select></div>
+    </div>
+    <div class="form-grid">
+      <div class="campo"><label>Ingrediente *</label>
+        <select formControlName="ingredienteId">
+          <option [ngValue]="null" disabled>Selecione</option>
+          <option *ngFor="let i of ingredientes" [ngValue]="i.id">{{ i.nome }}</option>
+        </select></div>
+      <div class="campo"><label>Quantidade * <span class="muted">{{ unidadeSelecionada() }}</span></label>
+        <input type="number" step="any" min="0" formControlName="quantidade"></div>
+    </div>
+    <div class="form-grid" *ngIf="form.value.tipo === 'ENTRADA'">
+      <div class="campo"><label>Lote</label><input formControlName="lote"></div>
+      <div class="campo"><label>Validade</label><input type="date" formControlName="validade"></div>
+      <div class="campo"><label>Custo unitário</label><input type="number" step="0.0001" min="0" formControlName="custoUnitario"></div>
+    </div>
+    <div class="campo"><label>Observação</label><input formControlName="observacao" maxlength="255"></div>
+    <div class="rodape">
+      <button type="button" class="btn btn-fantasma" (click)="modalAberto = false">Cancelar</button>
+      <button type="submit" class="btn btn-laranja">Registrar</button>
+    </div>
+  </form>
+</div>

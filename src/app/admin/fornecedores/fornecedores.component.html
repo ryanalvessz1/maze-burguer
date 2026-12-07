@@ -1,0 +1,58 @@
+<div class="cabecalho-pagina">
+  <div><h1>Fornecedores</h1><p>Cadastro e catálogo de produtos de cada fornecedor</p></div>
+  <button class="btn btn-laranja" (click)="abrir()">+ Novo fornecedor</button>
+</div>
+
+<div class="filtros">
+  <div class="campo"><label>Buscar</label><input [(ngModel)]="filtro.busca" (keyup.enter)="buscar()" placeholder="Razão social ou CNPJ"></div>
+  <div class="campo"><label>Status</label>
+    <select [(ngModel)]="filtro.status" (change)="buscar()">
+      <option [ngValue]="null">Todos</option><option value="ATIVO">Ativos</option><option value="INATIVO">Inativos</option>
+    </select></div>
+  <button class="btn" (click)="buscar()">Buscar</button>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Razão social</th><th>CNPJ</th><th>Contato</th><th>Categorias</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr class="clicavel" *ngFor="let f of pagina?.content" [routerLink]="[f.id]">
+        <td class="fw-600">{{ f.razaoSocial }}</td>
+        <td class="pequeno">{{ formatarCnpj(f.cnpj) }}</td>
+        <td class="pequeno muted">{{ f.telefone }}<br>{{ f.email }}</td>
+        <td class="pequeno">{{ f.categorias }}</td>
+        <td><span class="tag {{ f.status }}">{{ f.status }}</span></td>
+        <td><div class="acoes">
+          <a class="btn btn-sm" [routerLink]="[f.id]">Catálogo</a>
+          <button class="btn btn-sm" (click)="$event.stopPropagation(); abrir(f)">Editar</button>
+          <button class="btn btn-sm btn-perigo" *ngIf="f.status === 'ATIVO'" (click)="$event.stopPropagation(); desativar(f)">Desativar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>
+
+<div class="modal-fundo" *ngIf="modalAberto" (click)="modalAberto = false">
+  <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
+    <h2>{{ editando ? 'Editar' : 'Novo' }} fornecedor</h2>
+    <div class="campo"><label>Razão social *</label><input formControlName="razaoSocial"></div>
+    <div class="form-grid">
+      <div class="campo"><label>CNPJ *</label>
+        <input formControlName="cnpj" (input)="mascararCnpj()" placeholder="00.000.000/0000-00" [class.invalido]="erroCnpj">
+        <span class="erro" *ngIf="erroCnpj">{{ erroCnpj }}</span>
+        <span class="erro" *ngIf="!erroCnpj && form.controls.cnpj.touched && form.controls.cnpj.invalid">Formato: 00.000.000/0000-00</span></div>
+      <div class="campo"><label>Telefone</label><input formControlName="telefone"></div>
+    </div>
+    <div class="form-grid">
+      <div class="campo"><label>E-mail</label><input type="email" formControlName="email"></div>
+      <div class="campo"><label>Status</label>
+        <select formControlName="status"><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option></select></div>
+    </div>
+    <div class="campo"><label>Categorias de produtos</label><input formControlName="categorias" placeholder="Ex: Carnes, Laticínios"></div>
+    <div class="rodape">
+      <button type="button" class="btn btn-fantasma" (click)="modalAberto = false">Cancelar</button>
+      <button type="submit" class="btn btn-laranja">Salvar</button>
+    </div>
+  </form>
+</div>

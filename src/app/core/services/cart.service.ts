@@ -1,66 +1,58 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { Cart, CartItem } from '../../models/cart.model';
+import { Injectable, computed, signal } from '@angular/core';
+import { ItemCarrinho, PratoPublico } from '../models';
 
-const DELIVERY_FEE = 5.99;
+const CART_KEY = 'comanda.carrinho';
 
+/**
+ * Carrinho de compras (RF-003). Fica salvo no localStorage do navegador,
+ * entao o cliente pode montar o pedido sem estar logado.
+ */
 @Injectable({ providedIn: 'root' })
 export class CartService {
-  private cartSubject = new BehaviorSubject<Cart>(this.emptyCart());
-  cart$ = this.cartSubject.asObservable();
+  readonly itens = signal<ItemCarrinho[]>(this.ler());
+  readonly quantidadeTotal = computed(() => this.itens().reduce((s, i) => s + i.quantidade, 0));
+  readonly total = computed(() => this.itens().reduce((s, i) => s + i.precoUnitario * i.quantidade, 0));
 
-  private emptyCart(): Cart {
-    return { items: [], subtotal: 0, deliveryFee: DELIVERY_FEE, total: DELIVERY_FEE };
-  }
-
-  addItem(item: CartItem): void {
-    const cart = this.cartSubject.value;
-    const existing = cart.items.find(i => i.productId === item.productId);
-    if (existing) {
-      existing.quantity += item.quantity;
-      existing.subtotal = existing.price * existing.quantity;
+  adicionar(prato: PratoPublico, quantidade: number, observacoes = ''): void {
+    const obs = observacoes.trim();
+    const lista = [...this.itens()];
+    // mesmo prato com a mesma observacao: soma a quantidade
+    const existente = lista.find(i => i.pratoId === prato.id && i.observacoes === obs);
+    if (existente) {
+      existente.quantidade = Math.min(50, existente.quantidade + quantidade);
     } else {
-      cart.items.push(item);
+      lista.push({ pratoId: prato.id, nome: prato.nome, fotoUrl: prato.fotoUrl, precoUnitario: prato.precoVenda, quantidade, observacoes: obs });
     }
-    this.recalculate(cart);
+    this.salvar(lista);
   }
 
-  updateQuantity(productId: string, quantity: number): void {
-    const cart = this.cartSubject.value;
-    const item = cart.items.find(i => i.productId === productId);
-    if (item) {
-      item.quantity = quantity;
-      item.subtotal = item.price * quantity;
-    }
-    this.recalculate(cart);
+  alterarQuantidade(index: number, quantidade: number): void {
+    if (quantidade < 1) return this.remover(index);
+    const lista = [...this.itens()];
+    lista[index] = { ...lista[index], quantidade: Math.min(50, quantidade) };
+    this.salvar(lista);
   }
 
-  removeItem(productId: string): void {
-    const cart = this.cartSubject.value;
-    cart.items = cart.items.filter(i => i.productId !== productId);
-    this.recalculate(cart);
+  alterarObservacao(index: number, observacoes: string): void {
+    const lista = [...this.itens()];
+    lista[index] = { ...lista[index], observacoes };
+    this.salvar(lista);
   }
 
-  clearCart(): void {
-    this.cartSubject.next(this.emptyCart());
+  remover(index: number): void {
+    this.salvar(this.itens().filter((_, i) => i !== index));
   }
 
-  private recalculate(cart: Cart): void {
-    cart.subtotal = cart.items.reduce((sum, i) => sum + i.subtotal, 0);
-    cart.deliveryFee = cart.items.length > 0 ? DELIVERY_FEE : 0;
-    cart.total = cart.subtotal + cart.deliveryFee;
-    this.cartSubject.next({ ...cart });
+  limpar(): void {
+    this.salvar([]);
   }
 
-  /** Atualiza a taxa de entrega calculada por zona e recalcula o total. */
-  setDeliveryFee(fee: number): void {
-    const cart = this.cartSubject.value;
-    cart.deliveryFee = cart.items.length > 0 ? fee : 0;
-    cart.total       = cart.subtotal + cart.deliveryFee;
-    this.cartSubject.next({ ...cart });
+  private salvar(lista: ItemCarrinho[]): void {
+    localStorage.setItem(CART_KEY, JSON.stringify(lista));
+    this.itens.set(lista);
   }
 
-  getItemCount(): number {
-    return this.cartSubject.value.items.reduce((sum, i) => sum + i.quantity, 0);
+  private ler(): ItemCarrinho[] {
+    try { return JSON.parse(localStorage.getItem(CART_KEY) ?? '[]'); } catch { return []; }
   }
 }

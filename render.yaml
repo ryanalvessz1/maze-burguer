@@ -1,0 +1,21 @@
+# Blueprint do Render: cria o servico da API a partir do Dockerfile em /backend.
+# As variaveis com sync:false sao preenchidas no painel do Render (nunca no repositorio).
+services:
+  - type: web
+    name: comanda-digital-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false

@@ -1,0 +1,48 @@
+<div class="cabecalho-pagina">
+  <div><h1>Cotação</h1><p>Compare o preço do ingrediente entre fornecedores (normalizado para a unidade padrão)</p></div>
+</div>
+
+<div class="painel">
+  <div class="filtros" style="margin: 0">
+    <div class="campo" style="max-width: 420px; flex: 1 1 300px"><label>Ingrediente</label>
+      <select [(ngModel)]="ingredienteId" (change)="escolher()">
+        <option [ngValue]="null" disabled>Selecione um ingrediente</option>
+        <option *ngFor="let i of ingredientes" [ngValue]="i.id">{{ i.nome }}</option>
+      </select></div>
+  </div>
+</div>
+
+<ng-container *ngIf="cotacao as c">
+  <div class="kpis">
+    <div class="kpi"><span>Custo atual</span><strong>{{ c.custoAtual | currency: 'BRL':'symbol':'1.2-4' }}</strong><small>por {{ c.unidadePadrao | lowercase }}</small></div>
+    <div class="kpi destaque" *ngIf="c.ofertas.length"><span>Melhor oferta</span>
+      <strong>{{ c.ofertas[0].precoNaUnidadePadrao | currency: 'BRL':'symbol':'1.2-4' }}</strong><small>{{ c.ofertas[0].fornecedorNome }}</small></div>
+    <div class="kpi"><span>Fornecedores</span><strong>{{ c.ofertas.length }}</strong></div>
+  </div>
+
+  <div class="painel">
+    <h2>Comparativo de preços · {{ c.ingredienteNome }}</h2>
+    <div class="tabela-wrap" *ngIf="c.ofertas.length">
+      <table class="tabela">
+        <thead><tr><th>#</th><th>Fornecedor</th><th class="num">Preço do fornecedor</th><th class="num">Preço por {{ c.unidadePadrao | lowercase }}</th><th class="num">Diferença</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let o of c.ofertas; let i = index">
+            <td>{{ i + 1 }}º</td>
+            <td class="fw-600">{{ o.fornecedorNome }} <span class="tag verde" *ngIf="o.melhorPreco">melhor preço</span></td>
+            <td class="num">{{ o.preco | currency: 'BRL':'symbol':'1.2-4' }}/{{ o.unidadeVenda | lowercase }}</td>
+            <td class="num fw-700">{{ o.precoNaUnidadePadrao | currency: 'BRL':'symbol':'1.2-4' }}</td>
+            <td class="num" [class.text-error]="o.diferencaPercentual > 0">{{ o.diferencaPercentual > 0 ? '+' + (o.diferencaPercentual | number: '1.1-1') + '%' : '—' }}</td>
+            <td><a class="btn btn-sm btn-laranja" [routerLink]="['../compras/nova']" [queryParams]="{ fornecedor: o.fornecedorId, ingrediente: c.ingredienteId }">Comprar</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="vazio" *ngIf="!c.ofertas.length">Nenhum fornecedor tem este ingrediente no catálogo.</p>
+  </div>
+
+  <div class="painel">
+    <h2>📈 Evolução de preços</h2>
+    <div class="grafico" *ngIf="temHistorico"><canvas baseChart type="line" [data]="grafico" [options]="opcoes"></canvas></div>
+    <p class="vazio" *ngIf="!temHistorico">Ainda não há histórico de preços para este ingrediente.</p>
+  </div>
+</ng-container>

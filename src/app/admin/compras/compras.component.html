@@ -1,0 +1,31 @@
+<div class="cabecalho-pagina">
+  <div><h1>Compras</h1><p>Pedidos de compra aos fornecedores. Ao receber, o estoque e o custo dos ingredientes são atualizados.</p></div>
+  <a class="btn btn-laranja" routerLink="nova">+ Novo pedido de compra</a>
+</div>
+
+<div class="filtros">
+  <div class="campo"><label>Status</label>
+    <select [(ngModel)]="filtro.status" (change)="buscar()">
+      <option [ngValue]="null">Todos</option>
+      <option *ngFor="let s of statusLista" [ngValue]="s">{{ s }}</option>
+    </select></div>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>#</th><th>Data</th><th>Fornecedor</th><th class="num">Itens</th><th class="num">Valor</th><th>Status</th><th>Criado por</th></tr></thead>
+    <tbody>
+      <tr class="clicavel" *ngFor="let c of pagina?.content" [routerLink]="[c.id]">
+        <td class="fw-700">#{{ c.id }}</td>
+        <td class="pequeno">{{ c.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+        <td class="fw-600">{{ c.fornecedorNome }}</td>
+        <td class="num">{{ c.itens.length }}</td>
+        <td class="num fw-700">{{ c.valorTotal | currency }}</td>
+        <td><span class="tag {{ c.status }}">{{ c.status }}</span></td>
+        <td class="pequeno muted">{{ c.usuarioNome }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="vazio" *ngIf="pagina && !pagina.content.length">Nenhum pedido de compra encontrado.</p>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>

@@ -1,0 +1,39 @@
+<section class="pagina page-enter">
+  <a routerLink="/cardapio" class="voltar">← Voltar ao cardápio</a>
+
+  <div class="aviso vermelho" *ngIf="erro">{{ erro }}</div>
+  <div class="loading-container" *ngIf="!prato && !erro"><div class="spinner"></div></div>
+
+  <div class="detalhe" *ngIf="prato">
+    <img class="foto" [src]="prato.fotoUrl || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800'" [alt]="prato.nome">
+
+    <div class="painel conteudo">
+      <span class="tag">{{ prato.categoriaNome }}</span>
+      <h1 class="titulo mt">{{ prato.nome }}</h1>
+      <p class="descricao">{{ prato.descricao }}</p>
+      <p class="muted pequeno">⏱ Tempo de preparo: {{ prato.tempoPreparoMin }} min</p>
+
+      <div class="preco grande">{{ prato.precoVenda | currency }}</div>
+
+      <div class="campo mt">
+        <label for="obs">Observações</label>
+        <textarea id="obs" [(ngModel)]="observacoes" maxlength="255" rows="2" placeholder="Ex: sem cebola, ponto da carne..."></textarea>
+      </div>
+
+      <div class="linha">
+        <div class="stepper">
+          <button class="icon-btn" (click)="alterar(-1)" aria-label="Diminuir">−</button>
+          <span>{{ quantidade }}</span>
+          <button class="icon-btn" (click)="alterar(1)" aria-label="Aumentar">+</button>
+        </div>
+        <span class="espaco"></span>
+        <strong>Subtotal: <span class="preco">{{ prato.precoVenda * quantidade | currency }}</span></strong>
+      </div>
+
+      <div class="linha mt">
+        <button class="btn btn-laranja" style="flex:1" (click)="adicionar(true)">Adicionar ao Carrinho</button>
+        <button class="btn" (click)="adicionar(false)">Adicionar e continuar</button>
+      </div>
+    </div>
+  </div>
+</section>

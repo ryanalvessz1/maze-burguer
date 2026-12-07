@@ -1,0 +1,53 @@
+<section class="pagina page-enter">
+  <a routerLink="/carrinho" class="voltar">← Voltar ao carrinho</a>
+  <h1 class="titulo">Finalizar pedido</h1>
+  <p class="subtitulo">Confira o endereço e escolha como pagar.</p>
+
+  <div class="aviso vermelho" *ngIf="faltas.length">
+    <strong>Não conseguimos atender o pedido por falta de ingredientes:</strong>
+    <ul><li *ngFor="let f of faltas">{{ f }}</li></ul>
+    Diminua a quantidade ou escolha outro prato.
+  </div>
+
+  <form class="layout-2col" [formGroup]="form" (ngSubmit)="confirmar()" novalidate>
+    <div>
+      <div class="painel">
+        <h2>Endereço de entrega</h2>
+        <div class="campo">
+          <textarea formControlName="enderecoEntrega" rows="2" placeholder="Rua, número, bairro, cidade - CEP"></textarea>
+          <span class="erro" *ngIf="form.controls.enderecoEntrega.touched && form.controls.enderecoEntrega.invalid">Informe o endereço</span>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Pagamento</h2>
+        <p class="muted pequeno" style="margin-bottom: 12px">Pagamento simulado: nenhum valor real é cobrado.</p>
+        <div class="formas">
+          <label *ngFor="let f of formas" [class.selecionada]="form.controls.formaPagamento.value === f.valor">
+            <input type="radio" formControlName="formaPagamento" [value]="f.valor"> {{ f.rotulo }}
+          </label>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Observações do pedido</h2>
+        <div class="campo">
+          <textarea formControlName="observacoes" rows="2" placeholder="Ex: interfone quebrado, ligar ao chegar"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <aside class="painel resumo">
+      <h2>Resumo do pedido</h2>
+      <div class="linha-resumo" *ngFor="let i of cart.itens()">
+        <span>{{ i.quantidade }}x {{ i.nome }}<br><small *ngIf="i.observacoes" class="muted">“{{ i.observacoes }}”</small></span>
+        <span>{{ i.precoUnitario * i.quantidade | currency }}</span>
+      </div>
+      <div class="linha-resumo"><span>Entrega</span><span>Grátis</span></div>
+      <div class="total"><span>Total</span><span class="preco">{{ cart.total() | currency }}</span></div>
+      <button class="btn btn-laranja btn-bloco mt" type="submit" [disabled]="enviando">
+        {{ enviando ? 'Enviando...' : 'Confirmar Pedido' }}
+      </button>
+    </aside>
+  </form>
+</section>

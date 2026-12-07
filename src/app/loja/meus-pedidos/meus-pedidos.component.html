@@ -1,0 +1,25 @@
+<section class="pagina page-enter">
+  <h1 class="titulo">Meus pedidos</h1>
+  <p class="subtitulo">Acompanhe e reveja seus pedidos.</p>
+
+  <div class="aviso vermelho" *ngIf="erro">{{ erro }}</div>
+  <div class="loading-container" *ngIf="!pagina && !erro"><div class="spinner"></div></div>
+
+  <div class="painel vazio" *ngIf="pagina && pagina.content.length === 0">
+    <p>Você ainda não fez nenhum pedido.</p>
+    <a routerLink="/cardapio" class="btn btn-laranja mt">Fazer meu primeiro pedido</a>
+  </div>
+
+  <a class="painel pedido" *ngFor="let p of pagina?.content" [routerLink]="['/meus-pedidos', p.id]">
+    <div class="linha">
+      <strong>Pedido #{{ p.id }}</strong>
+      <span class="tag {{ p.status }}">{{ p.status | statusPedido }}</span>
+      <span class="espaco"></span>
+      <span class="preco">{{ p.valorTotal | currency }}</span>
+    </div>
+    <p class="muted pequeno">{{ p.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+    <p class="itens">{{ resumoItens(p) }}</p>
+  </a>
+
+  <app-paginacao [pagina]="pagina" (mudar)="carregar($event)"></app-paginacao>
+</section>

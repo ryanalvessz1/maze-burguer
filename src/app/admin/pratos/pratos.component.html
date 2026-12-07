@@ -1,0 +1,50 @@
+<div class="cabecalho-pagina">
+  <div><h1>Pratos e fichas técnicas</h1><p>Custo calculado pela ficha técnica · food cost: verde ≤ 30% · amarelo ≤ 35% · vermelho &gt; 35%</p></div>
+  <a routerLink="novo" class="btn btn-laranja">+ Novo prato</a>
+</div>
+
+<div class="filtros">
+  <div class="campo"><label>Buscar</label><input [(ngModel)]="filtro.nome" (keyup.enter)="buscar()" placeholder="Nome do prato"></div>
+  <div class="campo"><label>Categoria</label>
+    <select [(ngModel)]="filtro.categoriaId" (change)="buscar()">
+      <option [ngValue]="null">Todas</option>
+      <option *ngFor="let c of categorias" [ngValue]="c.id">{{ c.nome }}</option>
+    </select></div>
+  <div class="campo"><label>Status</label>
+    <select [(ngModel)]="filtro.status" (change)="buscar()">
+      <option [ngValue]="null">Todos</option><option value="ATIVO">Ativo</option>
+      <option value="PAUSADO">Pausado</option><option value="INATIVO">Inativo</option>
+    </select></div>
+  <button class="btn" (click)="buscar()">Buscar</button>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Prato</th><th>Categoria</th><th class="num">Preço</th><th class="num">Custo</th><th class="num">Food cost</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr class="clicavel" *ngFor="let p of pagina?.content" [routerLink]="[p.id]">
+        <td>
+          <div class="linha" style="flex-wrap: nowrap">
+            <img [src]="p.fotoUrl" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px" *ngIf="p.fotoUrl">
+            <strong>{{ p.nome }}</strong>
+          </div>
+        </td>
+        <td>{{ p.categoriaNome }}</td>
+        <td class="num">{{ p.precoVenda | currency }}</td>
+        <td class="num">{{ p.custo !== null ? (p.custo | currency) : '—' }}</td>
+        <td class="num">
+          <span *ngIf="p.foodCost !== null" class="tag {{ p.foodCostCor === 'VERDE' ? 'verde' : p.foodCostCor === 'AMARELO' ? 'amarelo' : 'vermelho' }}">
+            {{ p.foodCost | number: '1.1-1' }}%</span>
+          <span *ngIf="p.foodCost === null" class="pequeno text-error">sem ficha</span>
+        </td>
+        <td><span class="tag {{ p.status }}">{{ p.status }}</span></td>
+        <td><div class="acoes">
+          <a class="btn btn-sm" [routerLink]="[p.id]">Editar ficha</a>
+          <button class="btn btn-sm btn-perigo" *ngIf="p.status !== 'INATIVO'" (click)="$event.stopPropagation(); desativar(p)">Inativar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="vazio" *ngIf="pagina && pagina.content.length === 0">Nenhum prato encontrado.</p>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>

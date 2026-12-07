@@ -1,0 +1,78 @@
+<a routerLink="../" class="btn btn-sm btn-fantasma" style="margin-bottom: 12px">← Pedidos</a>
+<div class="aviso vermelho" *ngIf="erro">{{ erro }}</div>
+
+<ng-container *ngIf="pedido as p">
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Pedido #{{ p.id }} <span class="tag {{ p.status }}" style="vertical-align: middle">{{ p.status | statusPedido }}</span></h1>
+      <p>{{ p.createdAt | date: "dd/MM/yyyy 'às' HH:mm" }} · canal {{ p.canal }}</p>
+    </div>
+    <div class="acoes">
+      <button class="btn btn-laranja" *ngIf="podeAvancar(p)" [disabled]="processando" (click)="avancar(p)">{{ rotuloAvancar(p.status) }} →</button>
+      <button class="btn btn-perigo" *ngIf="podeCancelar(p)" (click)="abrirCancelamento(p)">Cancelar pedido</button>
+    </div>
+  </div>
+
+  <div class="aviso vermelho" *ngIf="p.status === 'CANCELADO'"><strong>Motivo do cancelamento:</strong> {{ p.motivoCancelamento }}</div>
+
+  <div class="grid-2">
+    <div class="painel">
+      <h2>Itens</h2>
+      <div class="tabela-wrap">
+        <table class="tabela">
+          <thead><tr><th>Prato</th><th class="num">Qtd</th><th class="num">Unitário</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let i of p.itens">
+              <td>{{ i.pratoNome }}<div class="pequeno" style="color:#facc15" *ngIf="i.observacoes">⚠ {{ i.observacoes }}</div></td>
+              <td class="num">{{ i.quantidade }}</td>
+              <td class="num">{{ i.precoUnitario | currency }}</td>
+              <td class="num">{{ i.subtotal | currency }}</td>
+            </tr>
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="num">{{ p.valorTotal | currency }}</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="mt pequeno" *ngIf="p.observacoes"><strong>Observações do pedido:</strong> {{ p.observacoes }}</p>
+    </div>
+
+    <div>
+      <div class="painel">
+        <h2>Cliente e entrega</h2>
+        <p><strong>{{ p.cliente.nome }}</strong></p>
+        <p class="muted pequeno">{{ p.cliente.email }} · {{ p.cliente.telefone }}</p>
+        <p class="mt">{{ p.enderecoEntrega }}</p>
+        <p class="mt pequeno">Pagamento: <strong>{{ p.formaPagamento }}</strong> ·
+          <span [class.text-error]="!p.pago">{{ p.pago ? 'pago' : 'receber na entrega' }}</span></p>
+      </div>
+
+      <div class="painel">
+        <h2>Linha do tempo</h2>
+        <ol class="historico">
+          <li *ngFor="let h of p.historico">
+            <span class="tag {{ h.status }}">{{ h.status | statusPedido }}</span>
+            <span>{{ h.data | date: 'dd/MM HH:mm:ss' }}</span>
+            <span class="muted pequeno">{{ h.usuarioNome }}</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- Modal de cancelamento (RF-018: motivo obrigatorio) -->
+<div class="modal-fundo" *ngIf="pedidoCancelando" (click)="pedidoCancelando = null">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Cancelar pedido #{{ pedidoCancelando.id }}</h2>
+    <div class="aviso amarelo" *ngIf="pedidoCancelando.status !== 'RECEBIDO'">
+      O estoque deste pedido já foi baixado e será <strong>estornado</strong> automaticamente.
+    </div>
+    <div class="campo">
+      <label>Motivo do cancelamento *</label>
+      <textarea [(ngModel)]="motivo" maxlength="500" rows="3" placeholder="Ex: cliente desistiu, ingrediente em falta..."></textarea>
+    </div>
+    <div class="rodape">
+      <button class="btn btn-fantasma" (click)="pedidoCancelando = null">Voltar</button>
+      <button class="btn btn-perigo" [disabled]="processando" (click)="confirmarCancelamento()">Cancelar pedido</button>
+    </div>
+  </div>
+</div>

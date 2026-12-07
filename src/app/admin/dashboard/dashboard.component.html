@@ -1,0 +1,81 @@
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Visão geral das vendas e do estoque</p>
+  </div>
+  <div class="filtros" style="margin: 0">
+    <div class="campo"><label>Dia dos indicadores</label>
+      <input type="date" [(ngModel)]="data" (change)="carregarResumo()" [max]="fim"></div>
+  </div>
+</div>
+
+<!-- KPIs do dia (RF-034) -->
+<div class="kpis" *ngIf="resumo">
+  <div class="kpi destaque"><span>Faturamento do dia</span><strong>{{ resumo.faturamento | currency }}</strong></div>
+  <div class="kpi"><span>Pedidos do dia</span><strong>{{ resumo.totalPedidos }}</strong><small>{{ resumo.pedidosEmAndamento }} em andamento agora</small></div>
+  <div class="kpi"><span>Ticket médio</span><strong>{{ resumo.ticketMedio | currency }}</strong></div>
+  <div class="kpi"><span>Food cost médio</span>
+    <strong class="foodcost {{ corFoodCost(resumo.foodCostMedio) }}">{{ resumo.foodCostMedio | number: '1.1-1' }}%</strong>
+    <small>ponderado pelas vendas do dia</small></div>
+  <div class="kpi" [class.alerta]="resumo.alertasEstoque > 0"><span>Alertas de estoque</span>
+    <strong>{{ resumo.alertasEstoque }}</strong><small>ingredientes abaixo do mínimo</small></div>
+</div>
+
+<div class="painel">
+  <div class="filtros" style="margin-bottom: 0">
+    <div class="campo"><label>De</label><input type="date" [(ngModel)]="inicio"></div>
+    <div class="campo"><label>Até</label><input type="date" [(ngModel)]="fim"></div>
+    <button class="btn btn-laranja" (click)="carregarPeriodo()">Aplicar período</button>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Top 5 (RF-035) -->
+  <div class="painel">
+    <h2>🏆 Top 5 pratos mais vendidos</h2>
+    <div class="grafico" *ngIf="top.length"><canvas baseChart type="bar" [data]="graficoTop" [options]="opcoesBarra"></canvas></div>
+    <p class="vazio" *ngIf="!top.length">Sem vendas no período.</p>
+  </div>
+
+  <!-- Alertas de estoque (RF-036) -->
+  <div class="painel">
+    <h2>⚠️ Estoque crítico <span class="badge-contador" *ngIf="totalAlertas">{{ totalAlertas }}</span></h2>
+    <div class="tabela-wrap" *ngIf="alertas.length">
+      <table class="tabela">
+        <thead><tr><th>Ingrediente</th><th class="num">Saldo</th><th class="num">Mínimo</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let a of alertas">
+            <td>{{ a.nome }}</td>
+            <td class="num text-error fw-700">{{ a.saldo | number: '1.0-3' }} {{ a.unidade }}</td>
+            <td class="num muted">{{ a.estoqueMinimo | number: '1.0-3' }} {{ a.unidade }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="vazio" *ngIf="!alertas.length">Nenhum ingrediente abaixo do mínimo. 👌</p>
+    <div class="linha mt" *ngIf="alertas.length">
+      <a routerLink="../estoque" class="btn btn-sm">Ver estoque</a>
+      <a routerLink="../compras/nova" class="btn btn-sm btn-laranja">Fazer pedido de compra</a>
+    </div>
+  </div>
+</div>
+
+<!-- Vendas por periodo (RF-037) -->
+<div class="painel">
+  <h2>📈 Faturamento diário</h2>
+  <div class="grafico"><canvas baseChart type="line" [data]="graficoVendas" [options]="opcoesLinha"></canvas></div>
+  <div class="tabela-wrap mt">
+    <table class="tabela">
+      <thead><tr><th>Dia</th><th class="num">Pedidos</th><th class="num">Ticket médio</th><th class="num">Faturamento</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let v of vendas">
+          <td>{{ v.data | date: 'EEE, dd/MM' }}</td>
+          <td class="num">{{ v.pedidos }}</td>
+          <td class="num">{{ v.ticketMedio | currency }}</td>
+          <td class="num">{{ v.faturamento | currency }}</td>
+        </tr>
+      </tbody>
+      <tfoot><tr><td>Total do período</td><td class="num">{{ pedidosPeriodo }}</td><td></td><td class="num">{{ totalPeriodo | currency }}</td></tr></tfoot>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,62 @@
+<div class="cabecalho-pagina">
+  <div><h1>Pedidos</h1><p>Todos os pedidos, do mais recente para o mais antigo</p></div>
+</div>
+
+<div class="painel">
+  <div class="filtros" style="margin: 0">
+    <div class="campo"><label>Status</label>
+      <select [(ngModel)]="filtro.status" (change)="buscar()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let s of statusLista" [ngValue]="s">{{ s | statusPedido }}</option>
+      </select></div>
+    <div class="campo"><label>Canal</label>
+      <select [(ngModel)]="filtro.canal" (change)="buscar()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let c of canais" [ngValue]="c">{{ c }}</option>
+      </select></div>
+    <div class="campo"><label>De</label><input type="date" [(ngModel)]="filtro.dataInicio" (change)="buscar()"></div>
+    <div class="campo"><label>Até</label><input type="date" [(ngModel)]="filtro.dataFim" (change)="buscar()"></div>
+    <button class="btn btn-fantasma" (click)="limpar()">Limpar filtros</button>
+  </div>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>#</th><th>Data</th><th>Cliente</th><th class="num">Itens</th><th class="num">Total</th><th>Canal</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr class="clicavel" *ngFor="let p of pagina?.content" [routerLink]="[p.id]">
+        <td class="fw-700">#{{ p.id }}</td>
+        <td>{{ p.createdAt | date: 'dd/MM/yy HH:mm' }}</td>
+        <td>{{ p.cliente.nome }}</td>
+        <td class="num">{{ qtdItens(p) }}</td>
+        <td class="num">{{ p.valorTotal | currency }}</td>
+        <td><span class="pequeno muted">{{ p.canal }}</span></td>
+        <td><span class="tag {{ p.status }}">{{ p.status | statusPedido }}</span></td>
+        <td><div class="acoes">
+          <button class="btn btn-sm btn-laranja" *ngIf="podeAvancar(p)" [disabled]="processando" (click)="avancar(p, $event)">{{ rotuloAvancar(p.status) }}</button>
+          <button class="btn btn-sm btn-fantasma" *ngIf="podeCancelar(p)" (click)="abrirCancelamento(p, $event)">Cancelar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="vazio" *ngIf="pagina && pagina.content.length === 0">Nenhum pedido encontrado com esses filtros.</p>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>
+
+<!-- Modal de cancelamento (RF-018: motivo obrigatorio) -->
+<div class="modal-fundo" *ngIf="pedidoCancelando" (click)="pedidoCancelando = null">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>Cancelar pedido #{{ pedidoCancelando.id }}</h2>
+    <div class="aviso amarelo" *ngIf="pedidoCancelando.status !== 'RECEBIDO'">
+      O estoque deste pedido já foi baixado e será <strong>estornado</strong> automaticamente.
+    </div>
+    <div class="campo">
+      <label>Motivo do cancelamento *</label>
+      <textarea [(ngModel)]="motivo" maxlength="500" rows="3" placeholder="Ex: cliente desistiu, ingrediente em falta..."></textarea>
+    </div>
+    <div class="rodape">
+      <button class="btn btn-fantasma" (click)="pedidoCancelando = null">Voltar</button>
+      <button class="btn btn-perigo" [disabled]="processando" (click)="confirmarCancelamento()">Cancelar pedido</button>
+    </div>
+  </div>
+</div>

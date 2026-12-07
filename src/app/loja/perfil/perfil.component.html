@@ -1,0 +1,10 @@
+<section class="pagina page-enter" style="max-width: 620px">
+  <h1 class="titulo">Meus dados</h1>
+  <p class="subtitulo">{{ auth.usuario()?.email }}</p>
+  <form class="painel" [formGroup]="form" (ngSubmit)="salvar()">
+    <div class="campo"><label>Nome</label><input formControlName="nome"></div>
+    <div class="campo"><label>Telefone</label><input formControlName="telefone"></div>
+    <div class="campo"><label>Endereço de entrega padrão</label><textarea formControlName="endereco" rows="2"></textarea></div>
+    <button class="btn btn-laranja" type="submit" [disabled]="salvando">Salvar</button>
+  </form>
+</section>

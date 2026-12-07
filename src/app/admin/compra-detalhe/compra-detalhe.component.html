@@ -1,0 +1,49 @@
+<a routerLink="/admin/compras" class="btn btn-sm btn-fantasma" style="margin-bottom: 12px">← Compras</a>
+
+<ng-container *ngIf="compra as c">
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Pedido de compra #{{ c.id }} <span class="tag {{ c.status }}">{{ c.status }}</span></h1>
+      <p>{{ c.fornecedorNome }} · criado por {{ c.usuarioNome }} em {{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+        <ng-container *ngIf="c.recebidoAt"> · recebido em {{ c.recebidoAt | date: 'dd/MM/yyyy HH:mm' }}</ng-container></p>
+    </div>
+    <div class="linha">
+      <a class="btn" *ngIf="c.status === 'RASCUNHO'" [routerLink]="['/admin/compras', c.id, 'editar']">Editar</a>
+      <button class="btn btn-laranja" *ngIf="c.status === 'RASCUNHO'" (click)="enviar()">Enviar ao fornecedor</button>
+      <button class="btn btn-verde" *ngIf="c.status === 'ENVIADO'" (click)="recebendo = true">Registrar recebimento</button>
+      <button class="btn btn-perigo" *ngIf="c.status === 'RASCUNHO' || c.status === 'ENVIADO'" (click)="cancelar()">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="aviso" *ngIf="c.observacoes">📝 {{ c.observacoes }}</div>
+
+  <div class="tabela-wrap">
+    <table class="tabela">
+      <thead><tr><th>Ingrediente</th><th class="num">Quantidade</th><th class="num">Preço unitário</th><th class="num">Subtotal</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let i of c.itens">
+          <td class="fw-600">{{ i.ingredienteNome }}</td>
+          <td class="num">{{ i.quantidade | number: '1.0-3' }} {{ i.unidade | lowercase }}</td>
+          <td class="num">{{ i.precoUnitario | currency: 'BRL':'symbol':'1.2-4' }}/{{ i.unidade | lowercase }}</td>
+          <td class="num fw-600">{{ i.subtotal | currency }}</td>
+        </tr>
+      </tbody>
+      <tfoot><tr><td colspan="3" class="num fw-700">Total</td><td class="num fw-700">{{ c.valorTotal | currency }}</td></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="modal-fundo" *ngIf="recebendo" (click)="recebendo = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Registrar recebimento</h2>
+      <p class="muted pequeno">Os itens entram no estoque e o custo unitário de cada ingrediente passa a ser o preço desta compra.</p>
+      <div class="form-grid">
+        <div class="campo"><label>Lote (opcional)</label><input [(ngModel)]="receber.lote" maxlength="40"></div>
+        <div class="campo"><label>Validade (opcional)</label><input type="date" [(ngModel)]="receber.validade"></div>
+      </div>
+      <div class="rodape">
+        <button class="btn btn-fantasma" (click)="recebendo = false">Voltar</button>
+        <button class="btn btn-verde" (click)="confirmarRecebimento()">Confirmar recebimento</button>
+      </div>
+    </div>
+  </div>
+</ng-container>

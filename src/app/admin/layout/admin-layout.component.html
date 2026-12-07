@@ -1,0 +1,36 @@
+<div class="shell">
+  <aside class="lateral" [class.aberta]="menuAberto">
+    <a routerLink="/" class="logo">MAZE <span>BURGUER</span></a>
+    <small class="sub">Comanda Digital</small>
+
+    <nav>
+      <a *ngFor="let item of menu" [routerLink]="item.rota" routerLinkActive="ativo">
+        <span class="ico">{{ item.icone }}</span>
+        <span class="rot">{{ item.rotulo }}</span>
+        <span class="badge-contador" *ngIf="item.badge === 'alertas' && alertas > 0" title="Ingredientes abaixo do mínimo">{{ alertas }}</span>
+      </a>
+    </nav>
+
+    <div class="usuario" *ngIf="auth.usuario() as u">
+      <div>
+        <strong>{{ u.nome }}</strong>
+        <span class="tag">{{ u.perfil }}</span>
+      </div>
+      <a routerLink="/cardapio" class="btn btn-sm btn-fantasma">Ver loja</a>
+      <button class="btn btn-sm" (click)="sair()">Sair</button>
+    </div>
+  </aside>
+
+  <div class="fundo-menu" *ngIf="menuAberto" (click)="menuAberto = false"></div>
+
+  <div class="principal">
+    <header class="barra-mobile">
+      <button class="icon-btn" (click)="menuAberto = true" aria-label="Abrir menu">☰</button>
+      <span class="logo">MAZE <span>BURGUER</span></span>
+      <span class="badge-contador" *ngIf="alertas > 0" routerLink="estoque">{{ alertas }}</span>
+    </header>
+    <main class="conteudo page-enter">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

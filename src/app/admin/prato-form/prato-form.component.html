@@ -1,0 +1,109 @@
+<a routerLink="/admin/pratos" class="btn btn-sm btn-fantasma" style="margin-bottom: 12px">← Pratos</a>
+
+<form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>{{ id ? pratoForm.value.nome || 'Editar prato' : 'Novo prato' }}</h1>
+      <p>Dados do prato, ficha técnica e custo calculado automaticamente</p>
+    </div>
+    <div class="acoes">
+      <button type="submit" class="btn btn-laranja" [disabled]="salvando">{{ salvando ? 'Salvando...' : 'Salvar prato e ficha' }}</button>
+    </div>
+  </div>
+
+  <div class="layout-prato">
+    <div>
+      <!-- ======== Dados do prato (RF-010) ======== -->
+      <div class="painel" formGroupName="prato">
+        <h2>Dados do prato</h2>
+        <div class="form-grid">
+          <div class="campo"><label>Nome *</label><input formControlName="nome"></div>
+          <div class="campo"><label>Categoria *</label>
+            <select formControlName="categoriaId">
+              <option [ngValue]="null" disabled>Selecione</option>
+              <option *ngFor="let c of categorias" [ngValue]="c.id">{{ c.nome }}</option>
+            </select></div>
+        </div>
+        <div class="campo"><label>Descrição</label><textarea formControlName="descricao" rows="2"></textarea></div>
+        <div class="form-grid">
+          <div class="campo"><label>Preço de venda (R$) *</label><input type="number" step="0.01" min="0.01" formControlName="precoVenda"></div>
+          <div class="campo"><label>Tempo de preparo (min) *</label><input type="number" min="1" formControlName="tempoPreparoMin"></div>
+          <div class="campo"><label>Status</label>
+            <select formControlName="status">
+              <option value="ATIVO">Ativo (aparece no cardápio)</option>
+              <option value="PAUSADO">Pausado</option>
+              <option value="INATIVO">Inativo</option>
+            </select>
+            <span class="dica">Só fica ativo com ficha técnica (RN01)</span></div>
+        </div>
+        <div class="linha">
+          <div class="campo" style="flex: 1"><label>Foto (URL)</label><input formControlName="fotoUrl" placeholder="https://..."></div>
+          <img *ngIf="pratoForm.value.fotoUrl" [src]="pratoForm.value.fotoUrl" alt="prévia" class="previa">
+        </div>
+      </div>
+
+      <!-- ======== Ficha tecnica (RF-011) ======== -->
+      <div class="painel" formGroupName="ficha">
+        <div class="linha" style="margin-bottom: 12px">
+          <h2 style="margin: 0">Ficha técnica</h2>
+          <span class="espaco"></span>
+          <div class="campo rendimento"><label>Rendimento (porções) *</label><input type="number" min="1" formControlName="rendimento"></div>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela ficha" formArrayName="itens">
+            <thead><tr><th>Ingrediente</th><th class="num">Qtd</th><th>Unid.</th><th class="num" title="Fator de correção (perda no preparo)">FC</th><th class="num">Custo</th><th></th></tr></thead>
+            <tbody>
+              <tr *ngFor="let linha of itens.controls; let i = index" [formGroupName]="i">
+                <td>
+                  <select formControlName="ingredienteId" (change)="aoEscolherIngrediente(i)">
+                    <option [ngValue]="null" disabled>Selecione</option>
+                    <option *ngFor="let ing of ingredientes" [ngValue]="ing.id">{{ ing.nome }} ({{ ing.custoUnitario | currency: 'BRL':'symbol':'1.2-4' }}/{{ ing.unidadePadrao | lowercase }})</option>
+                  </select>
+                </td>
+                <td class="num"><input type="number" step="any" min="0" formControlName="quantidade"></td>
+                <td><select formControlName="unidade"><option *ngFor="let u of unidadesCompativeis(i)" [value]="u">{{ u | lowercase }}</option></select></td>
+                <td class="num"><input type="number" step="0.01" min="1" formControlName="fatorCorrecao"
+                       [class.invalido]="linha.controls['fatorCorrecao'].invalid"></td>
+                <td class="num fw-600">{{ custoDaLinha(i) !== null ? (custoDaLinha(i) | currency) : '—' }}</td>
+                <td><button type="button" class="icon-btn" (click)="removerItem(i)" aria-label="Remover">✕</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="erro pequeno text-error mt" *ngIf="itens.invalid && itens.touched">
+          Preencha todos os ingredientes. O fator de correção deve ser no mínimo 1,00 (RN08).
+        </p>
+        <button type="button" class="btn btn-sm mt" (click)="adicionarItem()">+ Adicionar ingrediente</button>
+
+        <!-- RF-014 -->
+        <div class="campo mt"><label>Modo de preparo</label>
+          <textarea formControlName="modoPreparo" rows="5" placeholder="1. Selar o blend...&#10;2. Montar o lanche..."></textarea></div>
+      </div>
+    </div>
+
+    <!-- ======== Custo em tempo real (RF-012 / RF-013) ======== -->
+    <aside class="painel custo">
+      <h2>💰 Custo do prato</h2>
+      <p class="muted pequeno" *ngIf="!calculo && !erroCalculo">Informe o preço e os ingredientes para calcular.</p>
+      <div class="aviso vermelho" *ngIf="erroCalculo">{{ erroCalculo }}</div>
+
+      <ng-container *ngIf="calculo">
+        <div class="linha-custo"><span>Custo total da receita</span><strong>{{ calculo.custoTotal | currency }}</strong></div>
+        <div class="linha-custo"><span>Rendimento</span><strong>{{ calculo.rendimento }} porção(ões)</strong></div>
+        <div class="linha-custo destaque"><span>Custo por porção</span><strong>{{ calculo.custoPorcao | currency }}</strong></div>
+        <div class="linha-custo"><span>Preço de venda</span><strong>{{ calculo.precoVenda | currency }}</strong></div>
+        <div class="linha-custo"><span>Margem bruta</span><strong>{{ calculo.precoVenda - calculo.custoPorcao | currency }}</strong></div>
+
+        <div class="fc {{ calculo.foodCostCor }}">
+          <span>Food cost</span>
+          <strong>{{ calculo.foodCost | number: '1.1-1' }}%</strong>
+          <small>{{ calculo.foodCostCor === 'VERDE' ? 'Saudável' : calculo.foodCostCor === 'AMARELO' ? 'Atenção' : 'Acima do ideal' }}</small>
+        </div>
+        <!-- RN02: so avisa, nao bloqueia -->
+        <div class="aviso vermelho" *ngIf="calculo.alerta">{{ calculo.alerta }}</div>
+        <p class="muted pequeno">custo = Σ(qtd × FC × custo unitário) ÷ rendimento<br>food cost = custo ÷ preço × 100</p>
+      </ng-container>
+    </aside>
+  </div>
+</form>

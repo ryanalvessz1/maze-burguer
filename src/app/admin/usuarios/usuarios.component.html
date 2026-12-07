@@ -1,0 +1,62 @@
+<div class="cabecalho-pagina">
+  <div><h1>Usuários</h1><p>Equipe interna (administradores, gerentes e cozinheiros). Clientes se cadastram pelo site.</p></div>
+  <button class="btn btn-laranja" (click)="abrir()">+ Novo usuário</button>
+</div>
+
+<div class="filtros">
+  <div class="campo"><label>Nome ou e-mail</label><input [(ngModel)]="filtro.nome" (keyup.enter)="buscar()"></div>
+  <div class="campo"><label>Perfil</label>
+    <select [(ngModel)]="filtro.perfil" (change)="buscar()">
+      <option [ngValue]="null">Todos</option>
+      <option *ngFor="let p of perfis" [ngValue]="p">{{ p }}</option>
+    </select></div>
+  <button class="btn" (click)="buscar()">Buscar</button>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Telefone</th><th>Status</th><th>Desde</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let u of pagina?.content">
+        <td class="fw-600">{{ u.nome }} <span class="muted pequeno" *ngIf="u.id === auth.usuario()?.id">(você)</span></td>
+        <td class="pequeno">{{ u.email }}</td>
+        <td><span class="tag">{{ u.perfil }}</span></td>
+        <td class="pequeno">{{ u.telefone }}</td>
+        <td><span class="tag {{ u.status }}">{{ u.status }}</span></td>
+        <td class="pequeno muted">{{ u.createdAt | date: 'dd/MM/yyyy' }}</td>
+        <td><div class="acoes">
+          <button class="btn btn-sm" (click)="abrir(u)">Editar</button>
+          <button class="btn btn-sm btn-perigo" *ngIf="u.status === 'ATIVO' && u.id !== auth.usuario()?.id" (click)="desativar(u)">Desativar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>
+
+<div class="modal-fundo" *ngIf="modalAberto" (click)="modalAberto = false">
+  <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
+    <h2>{{ editando ? 'Editar' : 'Novo' }} usuário</h2>
+    <div class="campo"><label>Nome *</label><input formControlName="nome"></div>
+    <div class="form-grid">
+      <div class="campo"><label>E-mail *</label><input type="email" formControlName="email">
+        <span class="erro" *ngIf="form.controls.email.touched && form.controls.email.invalid">E-mail inválido</span></div>
+      <div class="campo"><label>Telefone</label><input formControlName="telefone"></div>
+    </div>
+    <div class="form-grid">
+      <div class="campo"><label>{{ editando ? 'Nova senha (deixe vazio para manter)' : 'Senha *' }}</label>
+        <input type="password" formControlName="senha" autocomplete="new-password">
+        <span class="erro" *ngIf="form.controls.senha.touched && form.controls.senha.invalid">Mínimo de 6 caracteres</span></div>
+      <div class="campo"><label>Perfil *</label>
+        <select formControlName="perfil">
+          <option *ngFor="let p of (editando?.perfil === 'CLIENTE' ? perfis : perfisInternos)" [value]="p">{{ p }}</option>
+        </select></div>
+    </div>
+    <div class="campo" *ngIf="editando"><label>Status</label>
+      <select formControlName="status"><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option></select></div>
+    <div class="rodape">
+      <button type="button" class="btn btn-fantasma" (click)="modalAberto = false">Cancelar</button>
+      <button type="submit" class="btn btn-laranja">Salvar</button>
+    </div>
+  </form>
+</div>

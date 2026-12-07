@@ -1,7 +1,5 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, ElementRef, inject } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ElementRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { NoticesService, Notice } from '../services/notices.service';
 
 @Component({
   standalone: false,
@@ -9,7 +7,7 @@ import { NoticesService, Notice } from '../services/notices.service';
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.scss']
 })
-export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
+export class LandingComponent implements AfterViewInit, OnDestroy {
   private observer!: IntersectionObserver;
 
   testimonials = [
@@ -30,15 +28,7 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
     'Higiene e qualidade garantidas em cada etapa',
   ];
 
-  private noticesService = inject(NoticesService);
-
-  activeNotices$!: Observable<Notice[]>;
-
   constructor(private router: Router, private el: ElementRef) {}
-
-  ngOnInit(): void {
-    this.activeNotices$ = this.noticesService.getActiveNotices();
-  }
 
   ngAfterViewInit(): void {
     this.initAnimations();
@@ -68,10 +58,10 @@ export class LandingComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   goToMenu(): void {
-    this.router.navigate(['/home']);
+    this.router.navigate(['/cardapio']);
   }
 
   goToPainel(): void {
-    this.router.navigate(['/admin/home']);
+    this.router.navigate(['/auth/login']);
   }
 }

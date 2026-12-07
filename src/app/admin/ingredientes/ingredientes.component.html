@@ -1,0 +1,60 @@
+<div class="cabecalho-pagina">
+  <div><h1>Ingredientes</h1><p>Custo unitário na unidade padrão · o saldo vem das movimentações de estoque</p></div>
+  <button class="btn btn-laranja" (click)="abrir()">+ Novo ingrediente</button>
+</div>
+
+<div class="filtros">
+  <div class="campo"><label>Buscar</label><input [(ngModel)]="filtro.nome" (keyup.enter)="buscar()" placeholder="Nome ou SKU"></div>
+  <div class="campo"><label>Status</label>
+    <select [(ngModel)]="filtro.status" (change)="buscar()">
+      <option [ngValue]="null">Todos</option><option value="ATIVO">Ativos</option><option value="INATIVO">Inativos</option>
+    </select></div>
+  <button class="btn" (click)="buscar()">Buscar</button>
+</div>
+
+<div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th>SKU</th><th>Ingrediente</th><th>Unid.</th><th class="num">Custo unitário</th><th class="num">Saldo</th><th class="num">Mínimo</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let i of pagina?.content">
+        <td class="muted pequeno">{{ i.sku }}</td>
+        <td class="fw-600">{{ i.nome }}</td>
+        <td>{{ i.unidadePadrao }}</td>
+        <td class="num">{{ i.custoUnitario | currency: 'BRL':'symbol':'1.2-4' }}</td>
+        <td class="num" [class.text-error]="i.abaixoMinimo" [class.fw-700]="i.abaixoMinimo">
+          {{ i.saldo | number: '1.0-3' }} <span *ngIf="i.abaixoMinimo" title="Abaixo do mínimo">⚠</span></td>
+        <td class="num muted">{{ i.estoqueMinimo | number: '1.0-3' }}</td>
+        <td><span class="tag {{ i.status }}">{{ i.status }}</span></td>
+        <td><div class="acoes">
+          <a class="btn btn-sm" [routerLink]="['../cotacao']" [queryParams]="{ ingrediente: i.id }">Cotação</a>
+          <button class="btn btn-sm" (click)="abrir(i)">Editar</button>
+          <button class="btn btn-sm btn-perigo" *ngIf="i.status === 'ATIVO'" (click)="desativar(i)">Desativar</button>
+        </div></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<app-paginacao [pagina]="pagina" (mudar)="irPara($event)"></app-paginacao>
+
+<div class="modal-fundo" *ngIf="modalAberto" (click)="modalAberto = false">
+  <form class="modal" [formGroup]="form" (ngSubmit)="salvar()" (click)="$event.stopPropagation()">
+    <h2>{{ editando ? 'Editar' : 'Novo' }} ingrediente</h2>
+    <div class="form-grid">
+      <div class="campo"><label>Nome *</label><input formControlName="nome"></div>
+      <div class="campo"><label>SKU *</label><input formControlName="sku" placeholder="Ex: CAR-001"></div>
+    </div>
+    <div class="form-grid">
+      <div class="campo"><label>Unidade padrão *</label>
+        <select formControlName="unidadePadrao"><option *ngFor="let u of unidades" [value]="u">{{ u }}</option></select></div>
+      <div class="campo"><label>Estoque mínimo *</label><input type="number" step="any" min="0" formControlName="estoqueMinimo"></div>
+      <div class="campo"><label>Custo unitário (R$) *</label><input type="number" step="0.0001" min="0" formControlName="custoUnitario">
+        <span class="dica">por {{ form.value.unidadePadrao | lowercase }}</span></div>
+    </div>
+    <div class="campo"><label>Status</label>
+      <select formControlName="status"><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option></select></div>
+    <div class="rodape">
+      <button type="button" class="btn btn-fantasma" (click)="modalAberto = false">Cancelar</button>
+      <button type="submit" class="btn btn-laranja">Salvar</button>
+    </div>
+  </form>
+</div>
