@@ -19,6 +19,7 @@ Chart.defaults.font.family = 'Inter, sans-serif';
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit {
+  readonly hoje = hojeIso();
   data = hojeIso();
   inicio = isoDiasAtras(13);
   fim = hojeIso();
@@ -51,6 +52,17 @@ export class DashboardComponent implements OnInit {
     this.carregarResumo();
     this.carregarPeriodo();
     this.admin.alertas(0, 6).subscribe(p => { this.alertas = p.content; this.totalAlertas = p.page.totalElements; });
+  }
+
+  /** Troca o dia dos KPIs. Ignora valor vazio (data digitada pela metade). */
+  mudarDia(valor: string): void {
+    this.data = valor;
+    if (valor) this.carregarResumo();
+  }
+
+  /** "de hoje" ou "de 05/12" para os titulos dos cards. */
+  get rotuloDia(): string {
+    return this.data === this.hoje ? 'de hoje' : 'de ' + this.data.split('-').reverse().slice(0, 2).join('/');
   }
 
   carregarResumo(): void {

@@ -5,18 +5,18 @@
   </div>
   <div class="filtros" style="margin: 0">
     <div class="campo"><label>Dia dos indicadores</label>
-      <input type="date" [(ngModel)]="data" (change)="carregarResumo()" [max]="fim"></div>
+      <input type="date" [ngModel]="data" (ngModelChange)="mudarDia($event)" [max]="hoje"></div>
   </div>
 </div>
 
 <!-- KPIs do dia (RF-034) -->
 <div class="kpis" *ngIf="resumo">
-  <div class="kpi destaque"><span>Faturamento do dia</span><strong>{{ resumo.faturamento | currency }}</strong></div>
-  <div class="kpi"><span>Pedidos do dia</span><strong>{{ resumo.totalPedidos }}</strong><small>{{ resumo.pedidosEmAndamento }} em andamento agora</small></div>
+  <div class="kpi destaque"><span>Faturamento {{ rotuloDia }}</span><strong>{{ resumo.faturamento | currency }}</strong></div>
+  <div class="kpi"><span>Pedidos {{ rotuloDia }}</span><strong>{{ resumo.totalPedidos }}</strong><small>{{ resumo.pedidosEmAndamento }} em andamento agora</small></div>
   <div class="kpi"><span>Ticket médio</span><strong>{{ resumo.ticketMedio | currency }}</strong></div>
   <div class="kpi"><span>Food cost médio</span>
     <strong class="foodcost {{ corFoodCost(resumo.foodCostMedio) }}">{{ resumo.foodCostMedio | number: '1.1-1' }}%</strong>
-    <small>ponderado pelas vendas do dia</small></div>
+    <small>ponderado pelas vendas {{ rotuloDia }}</small></div>
   <div class="kpi" [class.alerta]="resumo.alertasEstoque > 0"><span>Alertas de estoque</span>
     <strong>{{ resumo.alertasEstoque }}</strong><small>ingredientes abaixo do mínimo</small></div>
 </div>
