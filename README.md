@@ -9,9 +9,9 @@ Projeto da disciplina do prof. Thiago Silva (UNASP), baseado no SRS **Comanda Di
 | | URL |
 |---|---|
 | Front-end (Angular) | ⚠️ PREENCHER: `https://<projeto>.vercel.app` |
-| API (Spring Boot) | ⚠️ PREENCHER: `https://<servico>.onrender.com/api` |
-| Swagger | ⚠️ PREENCHER: `https://<servico>.onrender.com/swagger-ui.html` |
-| Repositório | ⚠️ PREENCHER |
+| API (Spring Boot) | https://comanda-digital-api-pe66.onrender.com/api |
+| Swagger | https://comanda-digital-api-pe66.onrender.com/swagger-ui.html |
+| Repositório | https://github.com/ryanalvessz1/maze-burguer |
 
 > O plano gratuito do Render "dorme" após 15 min sem acesso. O primeiro acesso pode levar cerca de 50 s.
 
