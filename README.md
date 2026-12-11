@@ -4,6 +4,15 @@ Sistema de pedidos e gestão para **Dark Kitchen**. Ele tem cardápio online, ca
 
 Projeto da disciplina do prof. Thiago Silva (UNASP), baseado no SRS **Comanda Digital v3.2**.
 
+## 👥 Integrantes
+
+- Marcos
+- Ryan
+- Issam
+- Dhalessandro
+- Lucca
+- Bruno
+
 ## 🌐 Acesso em produção
 
 | | URL |
